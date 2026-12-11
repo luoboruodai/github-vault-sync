@@ -1,14 +1,14 @@
-# GitHub Vault Sync
+# GitHub Vault Sync (Git LFS)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-[![Desktop CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [Latest release: v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
+[![Desktop CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [Latest release: 0.2.3](https://github.com/luoboruodai/github-vault-sync/releases/tag/0.2.3) · [License: MIT](LICENSE)
 
 > **Preview first. Decide what syncs. Keep your notes in your own private repository.**
 >
 > An Obsidian desktop plugin for multi-device GitHub + Git LFS vault sync, with conflict review and optional encrypted settings backup. This **public source repository** is not a destination for your notes or credentials.
 
-[**Download v0.2.2 installation ZIP**](https://github.com/luoboruodai/github-vault-sync/releases/download/v0.2.2/github-vault-sync-0.2.2.zip) · [Install / upgrade guide](docs/install/README.md) · [Release notes](docs/RELEASE_NOTES_v0.2.2.md) · [Developer handoff](PROJECT_CONTEXT.md)
+[**Download v0.2.3 installation ZIP**](https://github.com/luoboruodai/github-vault-sync/releases/download/0.2.3/github-vault-sync-0.2.3.zip) · [Install / upgrade guide](docs/install/README.md) · [Release notes](docs/RELEASE_NOTES_v0.2.3.md) · [Developer handoff](PROJECT_CONTEXT.md)
 
 **Requires:** Obsidian desktop 1.13.0+, Git, and Git LFS for matching attachments. Windows and macOS are supported; Linux desktop is also supported. Mobile is not supported. The published ZIP is a manual install; GitHub's automatic “Source code” archives are **not** installable plugins.
 
@@ -25,14 +25,14 @@
 - **Repair unsafe filenames explicitly:** when a preview finds Windows-incompatible names, v0.2.1+ offers a confirmation dialog; approved repairs use Obsidian's rename API, update links, check collisions and save rollback logs before re-previewing.
 - **Distinct plugin ID (v0.2.2):** the plugin ID is now `github-vault-sync-git-lfs`, resolving the collision with the community plugin Gitless Vault Sync (`github-vault-sync`) that caused Obsidian updates to overwrite manual installs.
 
-**Current release: v0.2.2 (December 11, 2026).** See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation and limitations](docs/VALIDATION_v0.2.1.md); native Windows Obsidian GUI acceptance remains deferred. Interface examples below use sample data rather than recordings of a real vault.
+**Current release: 0.2.3 (December 11, 2026).** See the [0.2.3 release notes](docs/RELEASE_NOTES_v0.2.3.md) and [validation and limitations](docs/VALIDATION_v0.2.1.md); native Windows Obsidian GUI acceptance remains deferred. Interface examples below use sample data rather than recordings of a real vault.
 
-## Install the v0.2.2 release
+## Install the 0.2.3 release
 
-v0.2.2 resolves the community plugin ID collision (`github-vault-sync` → `github-vault-sync-git-lfs`), safely migrates legacy settings, and adds Git LFS upload rate reporting. See the [release notes](docs/RELEASE_NOTES_v0.2.2.md) and [standalone install/upgrade guide](docs/install/README.md).
+0.2.2 resolved the community plugin ID collision (`github-vault-sync` → `github-vault-sync-git-lfs`), safely migrated legacy settings, and added Git LFS upload rate reporting; 0.2.3 prepares the metadata, MIT license, and standalone release assets for the Obsidian Community directory. See the [release notes](docs/RELEASE_NOTES_v0.2.3.md) and [standalone install/upgrade guide](docs/install/README.md).
 
 1. Back up your Obsidian vault. Install Git; install Git LFS before syncing images or other attachments matched by the plugin's LFS rules.
-2. Open this project's GitHub **Releases** page and download `github-vault-sync-0.2.2.zip`. The **only manually uploaded release asset** is this ZIP; the same file is kept in [`releases/github-vault-sync-0.2.2.zip`](releases/github-vault-sync-0.2.2.zip). GitHub’s automatic “Source code (zip/tar.gz)” downloads are **not** installable plugin bundles because the project root omits the compiled `main.js`.
+2. Open this project's GitHub **Releases** page and download `github-vault-sync-0.2.3.zip` (the release also provides standalone `main.js`, `manifest.json`, and `styles.css` for Obsidian's built-in installer; the ZIP is kept in [`releases/github-vault-sync-0.2.3.zip`](releases/github-vault-sync-0.2.3.zip)). GitHub’s automatic “Source code (zip/tar.gz)” downloads are **not** installable plugin bundles because the project root omits the compiled `main.js`.
 3. Save your notes and exit Obsidian normally, then extract the ZIP into `<Vault>/.obsidian/plugins/`. The resulting files must be:
 
    ```text
@@ -46,7 +46,7 @@ v0.2.2 resolves the community plugin ID collision (`github-vault-sync` → `gith
    Avoid an extra nested `github-vault-sync-git-lfs/github-vault-sync-git-lfs/` directory. The ZIP already contains every plugin file and bilingual setup instructions: no separate Release downloads, Node.js, or pnpm are needed for manual installation. Git and, where applicable, Git LFS remain separate **system prerequisites**. The ZIP contains no tokens, recovery keys, or personal vault data.
 4. Open Obsidian again. In **Settings → Community plugins**, enable **GitHub Vault Sync** (`github-vault-sync-git-lfs`). Requires Obsidian desktop **1.13.0+** on **Windows or macOS** (Linux desktop is also supported); mobile Obsidian is not supported. The same ZIP is used for both Windows and macOS.
 
-If you already use a local pre-release labeled `0.4.0`, public `0.1.0` was the **first public release**; `0.2.2` continues that public series and is not a downgrade or upgrade of the internal `0.4.0` build. Back up your vault before any manual replacement.
+If you already use a local pre-release labeled `0.4.0`, public `0.1.0` was the **first public release**; `0.2.3` continues that public series and is not a downgrade or upgrade of the internal `0.4.0` build. Back up your vault before any manual replacement.
 
 ## Connect your own private vault repository
 
@@ -82,7 +82,7 @@ On another desktop device, install this plugin, bind the same private repository
 
 ## Cross-platform verification
 
-The macOS/Windows CI runs TypeScript checks, temporary local Git/Git LFS integration tests, and a production build. **Release-tag CI also checks that the ZIP matches the built files; `main`/PR development builds do not require an unreleased ZIP.** This is not a Windows Obsidian GUI session or a guarantee for every third-party theme or Git installation. v0.2.2 passed local TypeScript checks, 24 test files / 113 tests, a production build and ZIP verification on macOS, plus basic host checks in macOS Obsidian 1.15.1; native Windows Obsidian GUI acceptance remains deferred. See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation scope](docs/VALIDATION_v0.2.1.md); report host-specific issues with the Obsidian version, OS, and non-secret diagnostic details. No real vault or GitHub token is used in CI.
+The macOS/Windows CI runs TypeScript checks, temporary local Git/Git LFS integration tests, and a production build. **Release-tag CI also checks that the ZIP matches the built files; `main`/PR development builds do not require an unreleased ZIP.** This is not a Windows Obsidian GUI session or a guarantee for every third-party theme or Git installation. 0.2.2/0.2.3 passed local TypeScript checks, 24 test files / 113 tests, a production build and ZIP verification on macOS, plus basic host checks in macOS Obsidian 1.15.1; native Windows Obsidian GUI acceptance remains deferred. See the [0.2.3 release notes](docs/RELEASE_NOTES_v0.2.3.md) and [validation scope](docs/VALIDATION_v0.2.1.md); report host-specific issues with the Obsidian version, OS, and non-secret diagnostic details. No real vault or GitHub token is used in CI.
 
 ## UI motion tour (v0.1.3)
 
@@ -121,7 +121,7 @@ These v0.1.3 **illustrative UI-motion demos** use the plugin stylesheet and repr
 
 ## Share this project
 
-A [short, bilingual project introduction](docs/SHARE.md) is available to share alongside the v0.2.2 installation link. Its interface media uses synthetic examples; do not publish your own vault or credentials when sharing the project.
+A [short, bilingual project introduction](docs/SHARE.md) is available to share alongside the 0.2.3 installation link. Its interface media uses synthetic examples; do not publish your own vault or credentials when sharing the project.
 
 ## Develop and contribute
 
@@ -136,8 +136,15 @@ pnpm test
 pnpm build
 ```
 
-The build creates `main.js` in the project root; release maintainers can run `python scripts/release_archive.py build` to create and verify the allowlisted ZIP (its top-level folder is derived from `manifest.json`'s `id`, `github-vault-sync-git-lfs/`). The ZIP uses the independent bilingual guides under `docs/install/`, not these repository READMEs; its online video/documentation links point to the release tag. Only `manifest.json`, `main.js`, and `styles.css` belong in an installed plugin folder. For the ready-to-install package use the single [release ZIP](releases/github-vault-sync-0.2.2.zip) instead. Start with [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for an English/Chinese, privacy-reviewed handoff; use the [public development history](docs/PROJECT_HISTORY.md) for decisions, testing notes and a summarized chronology. Private project notes and raw conversations are not published.
+The build creates `main.js` in the project root; release maintainers can run `python scripts/release_archive.py build` to create and verify the allowlisted ZIP (its top-level folder is derived from `manifest.json`'s `id`, `github-vault-sync-git-lfs/`). The ZIP uses the independent bilingual guides under `docs/install/`, not these repository READMEs; its online video/documentation links point to the release tag. Only `manifest.json`, `main.js`, and `styles.css` belong in an installed plugin folder. For the ready-to-install package use the [release ZIP](releases/github-vault-sync-0.2.3.zip) instead. Start with [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for an English/Chinese, privacy-reviewed handoff; use the [public development history](docs/PROJECT_HISTORY.md) for decisions, testing notes and a summarized chronology. Private project notes and raw conversations are not published.
 
 ## Security note
 
 A private repository is not an encryption key or an offline backup. Review changes before upload, respect Git LFS limits, and keep your recovery key outside both repositories. The current source scan is heuristic, not a formal guarantee that arbitrary notes or third-party plugin code cannot contain secrets. This project does not transmit your vault to the public plugin repository.
+
+## Privacy, network, and file access disclosures
+
+- **Account required:** a GitHub account and a personal access token (or your own GitHub OAuth App for Device Flow) with access to the private repository you bind are required to sync. Credentials are stored only in the vault's local `.obsidian/plugins/github-vault-sync-git-lfs/data.json` (never committed in plaintext).
+- **Network use:** the plugin contacts only GitHub — `api.github.com` for authentication and repository metadata, and your configured GitHub remote over HTTPS for Git and Git LFS fetch/push operations. It contains no analytics, telemetry, ads, or third-party tracking.
+- **Files outside the vault:** the plugin runs your locally installed `git` and `git-lfs` executables. It stores rollback logs, restore backups, optional recovery-key files, and pre-rebuild Git bundles in your OS user data directory (`~/Library/Application Support/github-vault-sync-backups/` on macOS, `%APPDATA%\github-vault-sync-backups\` on Windows, `$XDG_DATA_HOME/github-vault-sync-backups` on Linux), and writes short-lived `GIT_ASKPASS` / `GIT_LFS_PROGRESS` helper files in the OS temporary directory during Git operations, removing them when the command finishes.
+- **Cost:** the plugin is free and open-source under the [MIT License](LICENSE). GitHub accounts and Git LFS storage/bandwidth are subject to GitHub's own free quotas and paid plans.

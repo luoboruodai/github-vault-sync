@@ -1,9 +1,10 @@
 {
   "id": "github-vault-sync-git-lfs",
-  "name": "GitHub Vault Sync",
-  "version": "0.2.2",
+  "name": "GitHub Vault Sync (Git LFS)",
+  "version": "0.2.3",
   "minAppVersion": "1.13.0",
-  "description": "Safe GitHub and Git LFS synchronization for Obsidian desktop vaults.",
-  "author": "GitHub Vault Sync contributors",
+  "description": "Sync desktop vaults to a private GitHub repository with Git LFS, preview confirmation, and conflict review.",
+  "author": "luoboruodai",
+  "authorUrl": "https://github.com/luoboruodai",
   "isDesktopOnly": true
 }

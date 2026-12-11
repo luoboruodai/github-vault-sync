@@ -1,7 +1,8 @@
 {
   "name": "github-vault-sync",
-  "version": "0.2.2",
-  "description": "Safe GitHub-backed synchronization for Obsidian desktop vaults.",
+  "version": "0.2.3",
+  "description": "Sync desktop vaults to a private GitHub repository with Git LFS, preview confirmation, and conflict review.",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "build": "node esbuild.config.mjs production",

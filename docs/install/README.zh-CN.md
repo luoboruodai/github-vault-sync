@@ -1,4 +1,4 @@
-# GitHub Vault Sync v0.2.2 — 安装与升级说明
+# GitHub Vault Sync (Git LFS) v0.2.3 — 安装与升级说明
 
 [English](README.md)
 
@@ -28,7 +28,7 @@
    ```
 
    不要多出 `github-vault-sync-git-lfs/github-vault-sync-git-lfs/` 嵌套。两份 README 只是附带说明，不是插件运行依赖。
-3. 打开 Obsidian，在「设置 → 第三方插件」启用 **GitHub Vault Sync**，进入插件设置确认版本为 **v0.2.2**。
+3. 打开 Obsidian，在「设置 → 第三方插件」启用 **GitHub Vault Sync (Git LFS)**，进入插件设置确认版本为 **v0.2.3**。
 4. 使用仅对目标私有笔记仓库授权的凭据连接，检查首次绑定预览。PAT 和恢复密钥不要贴进聊天或公开源码仓库。
 
 Windows 常见目标路径为 `%USERPROFILE%\Documents\YourVault\.obsidian\plugins\github-vault-sync-git-lfs\`，应以你的真实 Vault 路径为准。
@@ -38,8 +38,8 @@ Windows 常见目标路径为 `%USERPROFILE%\Documents\YourVault\.obsidian\plugi
 1. 保存笔记并正常退出 Obsidian；不要使用会丢弃编辑内容的重载入口。
 2. 把旧插件安装文件和本机 **`data.json` 一起备份到 Vault 之外**，并限制为当前系统用户可访问。先查看 `<Vault>/.obsidian/plugins/github-vault-sync/manifest.json`：只有 `name` 为 **GitHub Vault Sync** 时才是本插件旧目录，不要改动 **Gitless Vault Sync** 的配置。
 3. 将此 ZIP 解压到 `<Vault>/.obsidian/plugins/`，生成**新的** `github-vault-sync-git-lfs/` 目录。**不要把新文件直接覆盖进旧的 `github-vault-sync/` 目录**，也不要删除或替换任何已有 `data.json`。
-4. 重开 Obsidian，启用 **GitHub Vault Sync**（`github-vault-sync-git-lfs`）。若新目录尚无 `data.json`，插件会以只读方式检查 `.obsidian/plugins/github-vault-sync/data.json`：**仅当该 JSON 明确符合本插件配置结构**（包含本插件特有的 `schemaVersion` 及 `lfsPatterns`／`excludePatterns` 等字段组合）时，才将其作为初始设置加载并保存到 `github-vault-sync-git-lfs/data.json`。Gitless Vault Sync 的配置不会被导入，旧目录及其中的文件绝不会被修改或删除。
-5. 在「设置 → 第三方插件」确认运行版本为 v0.2.2，并核对仓库绑定与设置。若旧的 `github-vault-sync` 条目是本插件早期版本，确认配置迁移成功后再停用并移除旧条目；如果你在使用 Gitless Vault Sync，请勿停用它。
+4. 重开 Obsidian，启用 **GitHub Vault Sync (Git LFS)**（`github-vault-sync-git-lfs`）。若新目录尚无 `data.json`，插件会以只读方式检查 `.obsidian/plugins/github-vault-sync/data.json`：**仅当该 JSON 明确符合本插件配置结构**（包含本插件特有的 `schemaVersion` 及 `lfsPatterns`／`excludePatterns` 等字段组合）时，才将其作为初始设置加载并保存到 `github-vault-sync-git-lfs/data.json`。Gitless Vault Sync 的配置不会被导入，旧目录及其中的文件绝不会被修改或删除。
+5. 在「设置 → 第三方插件」确认运行版本为 v0.2.3，并核对仓库绑定与设置。若旧的 `github-vault-sync` 条目是本插件早期版本，确认配置迁移成功后再停用并移除旧条目；如果你在使用 Gitless Vault Sync，请勿停用它。
 6. 升级产生的安装文件或密文变化**不等于自动上传授权**。加密配置包兼容仍使用旧插件 ID 的设备：从旧设备恢复本插件配置时，会写入 `github-vault-sync-git-lfs/data.json`。请先预览本地和远端差异，尤其注意密文包两端都有变化的情况；不要让多个同步插件同时处理同一份 Vault。
 
 ## 安全同步与恢复
@@ -55,12 +55,12 @@ Windows 常见目标路径为 `%USERPROFILE%\Documents\YourVault\.obsidian\plugi
 
 ## 验证范围与限制
 
-v0.2.2 已在 macOS 通过本机 TypeScript 检查、24 个测试文件／113 项测试、生产构建以及发布 ZIP 成员与 CRC 一致性校验，并在 macOS Obsidian 1.15.1 完成基础宿主实测（插件启用／重载、配置保存、Git/LFS 识别、只读远端检查、同步中心与文件名修复确认弹窗）。**Windows 原生 Obsidian 图形界面尚未实测（继续延期）。**Windows CI 只检查构建与测试，不等于 Windows 原生 Obsidian GUI 验收。企业／认证代理以及完整双端附件、恢复场景仍依赖实际环境，不声称已经全部验证。
+0.2.2/0.2.3 已在 macOS 通过本机 TypeScript 检查、24 个测试文件／113 项测试、生产构建以及发布 ZIP 成员与 CRC 一致性校验，并在 macOS Obsidian 1.15.1 完成基础宿主实测（插件启用／重载、配置保存、Git/LFS 识别、只读远端检查、同步中心与文件名修复确认弹窗）。**Windows 原生 Obsidian 图形界面尚未实测（继续延期）。**Windows CI 只检查构建与测试，不等于 Windows 原生 Obsidian GUI 验收。企业／认证代理以及完整双端附件、恢复场景仍依赖实际环境，不声称已经全部验证。
 
 动效和工程记录仅提供**在线版本**，有意不放进安装 ZIP：
 
-- [当前版本动效与完整指南（需联网）](https://github.com/luoboruodai/github-vault-sync/blob/v0.2.2/README.zh-CN.md)
-- [v0.2.2 发布说明（需联网）](https://github.com/luoboruodai/github-vault-sync/blob/v0.2.2/docs/RELEASE_NOTES_v0.2.2.md)
-- [v0.2.2 Release（需联网）](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
+- [当前版本动效与完整指南（需联网）](https://github.com/luoboruodai/github-vault-sync/blob/0.2.3/README.zh-CN.md)
+- [0.2.3 发布说明（需联网）](https://github.com/luoboruodai/github-vault-sync/blob/0.2.3/docs/RELEASE_NOTES_v0.2.3.md)
+- [0.2.3 Release（需联网）](https://github.com/luoboruodai/github-vault-sync/releases/tag/0.2.3)
 
-应下载该 Release 的 `github-vault-sync-0.2.2.zip`。GitHub 自动生成的 **Source code** 源码归档不含已构建的运行文件，不能当插件安装包使用。
+应下载该 Release 的 `github-vault-sync-0.2.3.zip`。GitHub 自动生成的 **Source code** 源码归档不含已构建的运行文件，不能当插件安装包使用。

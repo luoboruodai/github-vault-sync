@@ -1,4 +1,4 @@
-# GitHub Vault Sync v0.2.2 — Install and upgrade
+# GitHub Vault Sync (Git LFS) v0.2.3 — Install and upgrade
 
 [简体中文](README.zh-CN.md)
 
@@ -28,7 +28,7 @@ Starting with **v0.2.2**, this plugin's ID and install folder are **`github-vaul
    ```
 
    Avoid an extra `github-vault-sync-git-lfs/github-vault-sync-git-lfs/` nesting. The two README files are optional instructions, not runtime dependencies.
-3. Open Obsidian, enable **GitHub Vault Sync** in **Settings → Community plugins**, then open its settings and confirm **v0.2.2**.
+3. Open Obsidian, enable **GitHub Vault Sync (Git LFS)** in **Settings → Community plugins**, then open its settings and confirm **v0.2.3**.
 4. Connect with credentials scoped to your private vault repository and review the initial binding plan. Keep PATs and recovery keys out of chats and the public source repository.
 
 On Windows the destination is typically `%USERPROFILE%\Documents\YourVault\.obsidian\plugins\github-vault-sync-git-lfs\`; substitute your actual vault path.
@@ -38,8 +38,8 @@ On Windows the destination is typically `%USERPROFILE%\Documents\YourVault\.obsi
 1. Save notes and exit Obsidian normally; do not use a reload action that discards edits.
 2. Back up the current plugin files **and its local `data.json` outside the vault**, with access limited to your OS user account. Check `<Vault>/.obsidian/plugins/github-vault-sync/manifest.json` first: only copy settings if its `name` is **GitHub Vault Sync**, not **Gitless Vault Sync**.
 3. Extract this ZIP into `<Vault>/.obsidian/plugins/` so it creates a **new** `github-vault-sync-git-lfs/` folder. **Do not overwrite the old `github-vault-sync/` folder in place**, and do not delete or replace any existing `data.json`.
-4. Reopen Obsidian and enable **GitHub Vault Sync** (`github-vault-sync-git-lfs`). If the new folder has no `data.json` yet, the plugin checks `.obsidian/plugins/github-vault-sync/data.json` read-only. **Only when that JSON clearly matches this plugin's settings schema** (`schemaVersion` together with `lfsPatterns`/`excludePatterns` and plugin-specific fields) is it loaded as the initial configuration and saved under `github-vault-sync-git-lfs/data.json`. A Gitless Vault Sync configuration is never imported, and the old folder and its files are never modified or deleted.
-5. In **Settings → Community plugins**, verify v0.2.2 is running and your repository binding is intact. If the old `github-vault-sync` entry was an earlier copy of GitHub Vault Sync, disable and remove that old copy after confirming your settings migrated; leave it alone if you use Gitless Vault Sync.
+4. Reopen Obsidian and enable **GitHub Vault Sync (Git LFS)** (`github-vault-sync-git-lfs`). If the new folder has no `data.json` yet, the plugin checks `.obsidian/plugins/github-vault-sync/data.json` read-only. **Only when that JSON clearly matches this plugin's settings schema** (`schemaVersion` together with `lfsPatterns`/`excludePatterns` and plugin-specific fields) is it loaded as the initial configuration and saved under `github-vault-sync-git-lfs/data.json`. A Gitless Vault Sync configuration is never imported, and the old folder and its files are never modified or deleted.
+5. In **Settings → Community plugins**, verify v0.2.3 is running and your repository binding is intact. If the old `github-vault-sync` entry was an earlier copy of GitHub Vault Sync, disable and remove that old copy after confirming your settings migrated; leave it alone if you use Gitless Vault Sync.
 6. Upgrade-related file or encrypted-bundle changes are not permission to upload. Encrypted settings bundles remain compatible with devices still on the old plugin ID: restoring own settings from an older device writes them into `github-vault-sync-git-lfs/data.json`. Preview local and remote differences before syncing, especially when the encrypted bundle changed on both devices.
 
 ## Preview-first sync and recovery
@@ -55,12 +55,12 @@ On Windows the destination is typically `%USERPROFILE%\Documents\YourVault\.obsi
 
 ## Verified scope and limitations
 
-v0.2.2 passed local TypeScript checks, 24 test files / 113 tests, a production build, and release ZIP member/CRC verification on macOS, plus basic host checks in macOS Obsidian 1.15.1 (plugin enable/reload, settings save, Git/LFS detection, read-only remote check, and Sync Center / filename-repair confirmation dialogs). **Native Windows Obsidian GUI acceptance has not been performed and remains deferred.** Windows CI checks the build and tests, not the native Obsidian GUI. Corporate/authenticated proxy networks and full multi-device attachment/restore scenarios remain environment-dependent and are not claimed as fully validated.
+0.2.2/0.2.3 passed local TypeScript checks, 24 test files / 113 tests, a production build, and release ZIP member/CRC verification on macOS, plus basic host checks in macOS Obsidian 1.15.1 (plugin enable/reload, settings save, Git/LFS detection, read-only remote check, and Sync Center / filename-repair confirmation dialogs). **Native Windows Obsidian GUI acceptance has not been performed and remains deferred.** Windows CI checks the build and tests, not the native Obsidian GUI. Corporate/authenticated proxy networks and full multi-device attachment/restore scenarios remain environment-dependent and are not claimed as fully validated.
 
 The videos and engineering records are **online-only**, deliberately excluded from this installation ZIP:
 
-- [Versioned UI tour and full guide (online)](https://github.com/luoboruodai/github-vault-sync/blob/v0.2.2/README.md)
-- [v0.2.2 Release notes (online)](https://github.com/luoboruodai/github-vault-sync/blob/v0.2.2/docs/RELEASE_NOTES_v0.2.2.md)
-- [v0.2.2 Release (online)](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
+- [Versioned UI tour and full guide (online)](https://github.com/luoboruodai/github-vault-sync/blob/0.2.3/README.md)
+- [0.2.3 Release notes (online)](https://github.com/luoboruodai/github-vault-sync/blob/0.2.3/docs/RELEASE_NOTES_v0.2.3.md)
+- [0.2.3 Release (online)](https://github.com/luoboruodai/github-vault-sync/releases/tag/0.2.3)
 
-Download `github-vault-sync-0.2.2.zip` from that Release. GitHub's automatic **Source code** archives omit the built runtime and are not installable plugin packages.
+Download `github-vault-sync-0.2.3.zip` from that Release. GitHub's automatic **Source code** archives omit the built runtime and are not installable plugin packages.
