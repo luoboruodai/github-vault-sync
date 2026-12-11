@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-[![桌面端 CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [最新发布候选：v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
+[![桌面端 CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [最新发布：v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
 
 > **先预览，再决定如何同步；笔记始终放在你自己的私有仓库。**
 >
@@ -25,7 +25,7 @@
 - **显式修复不安全文件名：**预览遇到 Windows 不兼容文件名时，v0.2.1 及以上版本会先弹出确认；只有用户批准后才通过 Obsidian 重命名 API 修改文件并更新链接，同时检查重名并保存可回滚日志，再重新预览。
 - **独立插件 ID（v0.2.2）：**插件 ID 更名为 `github-vault-sync-git-lfs`，解决与社区插件 Gitless Vault Sync（`github-vault-sync`）撞 ID 导致 Obsidian 更新时覆盖手动安装的问题。
 
-**当前发布候选：v0.2.2（2026-12-11）。** 详见 [v0.2.2 发布说明](docs/RELEASE_NOTES_v0.2.2.md)与[验证范围与限制](docs/VALIDATION_v0.2.1.md)；Windows 原生 Obsidian GUI 验收仍未完成。下文界面演示使用示意数据，并非真实笔记库录屏。
+**当前发布：v0.2.2（2026-12-11）。** 详见 [v0.2.2 发布说明](docs/RELEASE_NOTES_v0.2.2.md)与[验证范围与限制](docs/VALIDATION_v0.2.1.md)；Windows 原生 Obsidian GUI 验收仍未完成。下文界面演示使用示意数据，并非真实笔记库录屏。
 
 ## 安装 v0.2.2
 

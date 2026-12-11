@@ -55,7 +55,7 @@ Windows 常见目标路径为 `%USERPROFILE%\Documents\YourVault\.obsidian\plugi
 
 ## 验证范围与限制
 
-v0.2.2 候选包已在 macOS 通过本机 TypeScript 检查、24 个测试文件／113 项测试、生产构建以及发布 ZIP 成员与 CRC 一致性校验。**Windows 原生 Obsidian 图形界面尚未实测（继续延期）；v0.2.2 也尚未进行 macOS／Windows Obsidian 图形界面交互验收。**Windows CI 只检查构建与测试，不等于 Windows 原生 Obsidian GUI 验收。企业／认证代理以及完整双端附件、恢复场景仍依赖实际环境，不声称已经全部验证。
+v0.2.2 已在 macOS 通过本机 TypeScript 检查、24 个测试文件／113 项测试、生产构建以及发布 ZIP 成员与 CRC 一致性校验，并在 macOS Obsidian 1.15.1 完成基础宿主实测（插件启用／重载、配置保存、Git/LFS 识别、只读远端检查、同步中心与文件名修复确认弹窗）。**Windows 原生 Obsidian 图形界面尚未实测（继续延期）。**Windows CI 只检查构建与测试，不等于 Windows 原生 Obsidian GUI 验收。企业／认证代理以及完整双端附件、恢复场景仍依赖实际环境，不声称已经全部验证。
 
 动效和工程记录仅提供**在线版本**，有意不放进安装 ZIP：
 

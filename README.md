@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-[![Desktop CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [Latest release candidate: v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
+[![Desktop CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [Latest release: v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
 
 > **Preview first. Decide what syncs. Keep your notes in your own private repository.**
 >
@@ -25,7 +25,7 @@
 - **Repair unsafe filenames explicitly:** when a preview finds Windows-incompatible names, v0.2.1+ offers a confirmation dialog; approved repairs use Obsidian's rename API, update links, check collisions and save rollback logs before re-previewing.
 - **Distinct plugin ID (v0.2.2):** the plugin ID is now `github-vault-sync-git-lfs`, resolving the collision with the community plugin Gitless Vault Sync (`github-vault-sync`) that caused Obsidian updates to overwrite manual installs.
 
-**Current release candidate: v0.2.2 (December 11, 2026).** See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation and limitations](docs/VALIDATION_v0.2.1.md); native Windows Obsidian GUI acceptance remains deferred. Interface examples below use sample data rather than recordings of a real vault.
+**Current release: v0.2.2 (December 11, 2026).** See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation and limitations](docs/VALIDATION_v0.2.1.md); native Windows Obsidian GUI acceptance remains deferred. Interface examples below use sample data rather than recordings of a real vault.
 
 ## Install the v0.2.2 release
 
@@ -82,7 +82,7 @@ On another desktop device, install this plugin, bind the same private repository
 
 ## Cross-platform verification
 
-The macOS/Windows CI runs TypeScript checks, temporary local Git/Git LFS integration tests, and a production build. **Release-tag CI also checks that the ZIP matches the built files; `main`/PR development builds do not require an unreleased ZIP.** This is not a Windows Obsidian GUI session or a guarantee for every third-party theme or Git installation. v0.2.2 passed local TypeScript checks, 24 test files / 113 tests, a production build and ZIP verification on macOS; earlier macOS Obsidian host checks covered v0.2.1, and native Windows Obsidian GUI acceptance remains deferred. See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation scope](docs/VALIDATION_v0.2.1.md); report host-specific issues with the Obsidian version, OS, and non-secret diagnostic details. No real vault or GitHub token is used in CI.
+The macOS/Windows CI runs TypeScript checks, temporary local Git/Git LFS integration tests, and a production build. **Release-tag CI also checks that the ZIP matches the built files; `main`/PR development builds do not require an unreleased ZIP.** This is not a Windows Obsidian GUI session or a guarantee for every third-party theme or Git installation. v0.2.2 passed local TypeScript checks, 24 test files / 113 tests, a production build and ZIP verification on macOS, plus basic host checks in macOS Obsidian 1.15.1; native Windows Obsidian GUI acceptance remains deferred. See the [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation scope](docs/VALIDATION_v0.2.1.md); report host-specific issues with the Obsidian version, OS, and non-secret diagnostic details. No real vault or GitHub token is used in CI.
 
 ## UI motion tour (v0.1.3)
 

@@ -1,6 +1,6 @@
 # GitHub Vault Sync v0.2.2 — 解决社区插件 ID 冲突与 LFS 上传进度增强
 
-> **2026-12-11 · v0.2.2 发布候选。** 桌面端 Obsidian 单一 ZIP 安装包；新插件 ID 为 `github-vault-sync-git-lfs`。**Windows 原生 Obsidian 图形界面尚未实测**（继续延期），本版亦尚未完成 macOS／Windows Obsidian GUI 交互验收。
+> **2026-12-11 · v0.2.2。** 桌面端 Obsidian 单一 ZIP 安装包；新插件 ID 为 `github-vault-sync-git-lfs`。已在 macOS Obsidian 1.15.1 完成基础宿主实测；**Windows 原生 Obsidian 图形界面尚未实测**（继续延期）。
 
 ## 中文
 
@@ -28,7 +28,8 @@ v0.2.2 修复了一个影响手动安装用户的关键问题：此前版本的�
 
 - 本机 `pnpm typecheck`、24 个测试文件／113 项测试、`pnpm build` 以及 `python3 scripts/release_archive.py verify` 全部通过。
 - 新增回归测试覆盖：本插件旧配置迁移、拒绝导入 Gitless Vault Sync 配置、新旧插件 ID 的明文排除、跨新旧 ID 的加密包恢复、LFS 进度与速率解析、发布 ZIP 前缀与 `manifest.id` 一致性。
-- **Windows 原生 Obsidian GUI 尚未实测**；macOS／Windows 宿主 GUI 交互验收仍待补充。
+- 已在 macOS Obsidian 1.15.1 实测：以新 ID 启用与重载插件、保存配置（`data.json` 权限 `0600`）、识别 Git／Git LFS、只读拉取私有仓库并执行同步前检查，以及同步中心和 Windows 文件名修复确认弹窗正常渲染（仅点击取消，未修改笔记或执行上传）。LFS 实时速率显示需待下一次包含附件的真实上传观察。
+- **Windows 原生 Obsidian GUI 尚未实测**。
 
 ## English
 
@@ -56,4 +57,5 @@ The ZIP includes the same [standalone English guide](install/README.md) and its 
 
 - Local `pnpm typecheck`, 24 test files / 113 tests, `pnpm build`, and `python3 scripts/release_archive.py verify` passed.
 - Regression tests cover legacy settings migration, rejecting Gitless Vault Sync settings, plaintext exclusion for both plugin IDs, encrypted bundle restore across old/new IDs, LFS progress/rate parsing, and manifest-derived ZIP prefixes.
-- **Native Windows Obsidian GUI validation has not been performed**; interactive macOS/Windows Obsidian GUI acceptance for v0.2.2 remains pending.
+- Verified on macOS Obsidian 1.15.1: enabling and reloading the plugin under the new ID, saving settings (`data.json` mode `0600`), Git/Git LFS detection, read-only fetch and sync check against a private repository, and rendering of the Sync Center and Windows filename-repair confirmation dialog (cancelled without modifying notes or uploading). Live LFS transfer-rate display remains to be observed on the next real attachment upload.
+- **Native Windows Obsidian GUI validation has not been performed.**

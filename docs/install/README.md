@@ -55,7 +55,7 @@ On Windows the destination is typically `%USERPROFILE%\Documents\YourVault\.obsi
 
 ## Verified scope and limitations
 
-The v0.2.2 candidate passed local TypeScript checks, 24 test files / 113 tests, a production build, and release ZIP member/CRC verification on macOS. **Native Windows Obsidian GUI acceptance has not been performed and remains deferred; v0.2.2 has not yet undergone interactive Obsidian GUI acceptance on macOS or Windows.** Windows CI checks the build and tests, not the native Obsidian GUI. Corporate/authenticated proxy networks and full multi-device attachment/restore scenarios remain environment-dependent and are not claimed as fully validated.
+v0.2.2 passed local TypeScript checks, 24 test files / 113 tests, a production build, and release ZIP member/CRC verification on macOS, plus basic host checks in macOS Obsidian 1.15.1 (plugin enable/reload, settings save, Git/LFS detection, read-only remote check, and Sync Center / filename-repair confirmation dialogs). **Native Windows Obsidian GUI acceptance has not been performed and remains deferred.** Windows CI checks the build and tests, not the native Obsidian GUI. Corporate/authenticated proxy networks and full multi-device attachment/restore scenarios remain environment-dependent and are not claimed as fully validated.
 
 The videos and engineering records are **online-only**, deliberately excluded from this installation ZIP:
 

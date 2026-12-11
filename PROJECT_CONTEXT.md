@@ -8,7 +8,7 @@ This is a **public, sanitized handoff** for the plugin source repository, not a 
 
 ### Purpose and current baseline
 
-GitHub Vault Sync is an Obsidian **desktop** plugin that synchronizes a vault to a **separate private GitHub repository** through local Git and Git LFS. Its design goal is multi-device continuity without silently deciding which device's notes win. The public plugin repository is **not** the destination for anyone's notes. v0.2.2 is the current release candidate in this handoff.
+GitHub Vault Sync is an Obsidian **desktop** plugin that synchronizes a vault to a **separate private GitHub repository** through local Git and Git LFS. Its design goal is multi-device continuity without silently deciding which device's notes win. The public plugin repository is **not** the destination for anyone's notes. v0.2.2 is the latest published software release in this handoff.
 
 - Save edits, inspect a read-only preview, choose the direction or resolve individual conflicts, then explicitly confirm the operation. Periodic checks notify; they do not upload automatically.
 - Ordinary vault files and configured attachments use Git/LFS. Sensitive plugin settings are excluded from plaintext commits; when encrypted settings sync is enabled, the private vault repository stores an AES-256-GCM encrypted bundle. The recovery key stays local and needs a separate safe backup.
@@ -44,7 +44,7 @@ The build outputs an ignored root `main.js`. Run tests with **temporary/syntheti
 
 ### Known boundaries and useful next checks
 
-- For the v0.2.2 release candidate, TypeScript, 24 test files / 113 tests, the production build and ZIP verification passed on macOS. **Native Windows Obsidian GUI acceptance has not been performed and remains deferred**, and interactive macOS/Windows Obsidian GUI acceptance for v0.2.2 is still pending. Refer to [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation details](docs/VALIDATION_v0.2.1.md) rather than transferring earlier host results to a future commit.
+- For v0.2.2, TypeScript, 24 test files / 113 tests, the production build and ZIP verification passed on macOS, along with basic host checks in macOS Obsidian 1.15.1 (enable/reload, settings save, Git/LFS detection, read-only remote check, Sync Center and filename-repair confirmation dialogs). **Native Windows Obsidian GUI acceptance has not been performed and remains deferred.** Refer to [v0.2.2 release notes](docs/RELEASE_NOTES_v0.2.2.md) and [validation details](docs/VALIDATION_v0.2.1.md) rather than transferring earlier host results to a future commit.
 - After an actual private-vault repository rebuild, another device must first back up its old clone, clone again, hydrate LFS objects, and verify its plugin binding and recovery key. Publishing the plugin does not perform this work.
 - Further engineering candidates already described in [development history](docs/PROJECT_HISTORY.md#6-已知边界与后续开发建议) include checking that backups of conflicted LFS attachments contain hydrated data, and improving recovery ergonomics for simultaneous encrypted-settings changes. These are **not shipped promises**.
 - Never commit local `data.json`, vault notes, credential material, full cache or logs, absolute home paths, company/customer artifacts, original conversation exports, screenshots of real data, or private design/source assets. A synthetic test fixture is not evidence that a real vault is safe to upload. Preserve the preview/confirmation, remote-change rejection, conflict backup and secret-exclusion tests when changing sync behavior.
@@ -53,7 +53,7 @@ The build outputs an ignored root `main.js`. Run tests with **temporary/syntheti
 
 ### 初衷与当前基线
 
-GitHub Vault Sync 是用本机 Git/Git LFS 将 Obsidian **桌面端** Vault 同步至**单独的私有 GitHub 仓库**的插件。设计初衷是多设备持续使用，同时不替用户静默决定哪台设备的笔记优先。**公开插件源码仓库绝不是笔记数据仓库。** 本交接以 v0.2.2 发布候选为软件基线。
+GitHub Vault Sync 是用本机 Git/Git LFS 将 Obsidian **桌面端** Vault 同步至**单独的私有 GitHub 仓库**的插件。设计初衷是多设备持续使用，同时不替用户静默决定哪台设备的笔记优先。**公开插件源码仓库绝不是笔记数据仓库。** 本交接以已发布 v0.2.2 为软件基线。
 
 - 先保存修改、只读预览、选择方向或逐项处理冲突，最后明确确认；定时检查只提醒、不自动上传。
 - 常规笔记及附件通过 Git/LFS；敏感插件配置不明文提交。启用加密配置同步后，私有 Vault 仓库只保存 AES-256-GCM 密文包，恢复密钥留在本机并须另做安全备份。
@@ -70,6 +70,6 @@ GitHub Vault Sync 是用本机 Git/Git LFS 将 Obsidian **桌面端** Vault 同�
 
 ### 后续开发边界
 
-v0.2.2 候选包已在 macOS 通过类型检查、24 个文件／113 项测试、生产构建和 ZIP 校验；**Windows 原生 Obsidian GUI 尚未实测**，v0.2.2 的 macOS／Windows 宿主 GUI 交互验收仍待补充。真实私有仓库重建后的第二设备需先备份旧克隆、重新克隆、拉取 LFS，并核对绑定和恢复密钥；插件发布不能替代这一步。LFS 冲突附件备份是否已水合、两设备同时改动加密配置的恢复体验，是[历史文档](docs/PROJECT_HISTORY.md#6-已知边界与后续开发建议)中的候选方向，不是现有保证。
+v0.2.2 已在 macOS 通过类型检查、24 个文件／113 项测试、生产构建和 ZIP 校验，并在 macOS Obsidian 1.15.1 完成基础宿主实测（启用／重载、配置保存、Git/LFS 识别、只读远端检查、同步中心与文件名修复确认弹窗）；**Windows 原生 Obsidian GUI 尚未实测**。真实私有仓库重建后的第二设备需先备份旧克隆、重新克隆、拉取 LFS，并核对绑定和恢复密钥；插件发布不能替代这一步。LFS 冲突附件备份是否已水合、两设备同时改动加密配置的恢复体验，是[历史文档](docs/PROJECT_HISTORY.md#6-已知边界与后续开发建议)中的候选方向，不是现有保证。
 
 不要把本机 `PROJECT.md`、私有 `AGENTS.md`、Vault 笔记、`data.json`、缓存／日志、令牌／恢复密钥、本机绝对路径、公司及客户资料、原始聊天／真实截图或工程素材提交到公开仓库。修改同步流程时要保留预览确认、远端变化拒绝旧授权、冲突备份与明文敏感文件排除的测试。**阅读本文件不构成操作用户 Vault 或发布新版本的授权。**
