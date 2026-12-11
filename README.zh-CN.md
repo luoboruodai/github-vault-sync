@@ -2,13 +2,13 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-[![桌面端 CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [最新正式发行版：v0.2.1](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.1)
+[![桌面端 CI](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/luoboruodai/github-vault-sync/actions/workflows/ci.yml) · [最新发布候选：v0.2.2](https://github.com/luoboruodai/github-vault-sync/releases/tag/v0.2.2)
 
 > **先预览，再决定如何同步；笔记始终放在你自己的私有仓库。**
 >
 > 用 GitHub 和 Git LFS 跨设备同步 Obsidian 桌面端 Vault 的插件，支持冲突审阅及可选的加密配置备份。这个**公开源码仓库**不是笔记或凭据的存放地。
 
-[**下载 v0.2.1 安装 ZIP**](https://github.com/luoboruodai/github-vault-sync/releases/download/v0.2.1/github-vault-sync-0.2.1.zip) · [安装／升级指南](docs/install/README.zh-CN.md) · [发布说明](docs/RELEASE_NOTES_v0.2.1.md) · [开发接手指南](PROJECT_CONTEXT.md#简体中文)
+[**下载 v0.2.2 安装 ZIP**](https://github.com/luoboruodai/github-vault-sync/releases/download/v0.2.2/github-vault-sync-0.2.2.zip) · [安装／升级指南](docs/install/README.zh-CN.md) · [发布说明](docs/RELEASE_NOTES_v0.2.2.md) · [开发接手指南](PROJECT_CONTEXT.md#简体中文)
 
 **运行条件：**Obsidian 桌面端 1.13.0+、Git；同步符合 LFS 规则的附件还需 Git LFS。支持 Windows 和 macOS，也支持 Linux 桌面端；不支持移动端。正式 ZIP 需要手动安装；GitHub 自动生成的 “Source code” 压缩包**不是**可安装插件。
 
@@ -22,30 +22,31 @@
 - **始终由你决定：**定时检查只提醒，绝不静默上传；预览后任一端发生变化会使旧授权失效。
 - **保护敏感配置：**禁止明文凭据提交；启用后可将特殊配置加密备份到**私有**笔记仓库，恢复密钥需另行保管。
 - **预先规划媒体体积：**v0.2.1 提供受保护的手动转换命令建议；不会自动转换文件或修改笔记链接。
-- **显式修复不安全文件名：**预览遇到 Windows 不兼容文件名时，v0.2.1 会先弹出确认；只有用户批准后才通过 Obsidian 重命名 API 修改文件并更新链接，同时检查重名并保存可回滚日志，再重新预览。
+- **显式修复不安全文件名：**预览遇到 Windows 不兼容文件名时，v0.2.1 及以上版本会先弹出确认；只有用户批准后才通过 Obsidian 重命名 API 修改文件并更新链接，同时检查重名并保存可回滚日志，再重新预览。
+- **独立插件 ID（v0.2.2）：**插件 ID 更名为 `github-vault-sync-git-lfs`，解决与社区插件 Gitless Vault Sync（`github-vault-sync`）撞 ID 导致 Obsidian 更新时覆盖手动安装的问题。
 
-**最新正式软件版本：v0.2.1（2026-11-12）。** [验证范围与限制](docs/VALIDATION_v0.2.1.md)包含尚未完成的 Windows 原生 Obsidian GUI 验收。下文界面演示使用示意数据，并非真实笔记库录屏。
+**当前发布候选：v0.2.2（2026-12-11）。** 详见 [v0.2.2 发布说明](docs/RELEASE_NOTES_v0.2.2.md)与[验证范围与限制](docs/VALIDATION_v0.2.1.md)；Windows 原生 Obsidian GUI 验收仍未完成。下文界面演示使用示意数据，并非真实笔记库录屏。
 
-## 安装 v0.2.1
+## 安装 v0.2.2
 
-v0.2.1 保留先预览再同步，加入经确认的 Windows 文件名修复流程。详见[更新说明](docs/RELEASE_NOTES_v0.2.1.md)与[独立安装／升级指南](docs/install/README.zh-CN.md)。
+v0.2.2 解决了与社区插件 `github-vault-sync` 的 ID 冲突（更名为 `github-vault-sync-git-lfs`），支持安全的旧配置自动迁移，并增加 Git LFS 上传速率显示。详见[更新说明](docs/RELEASE_NOTES_v0.2.2.md)与[独立安装／升级指南](docs/install/README.zh-CN.md)。
 
 1. 先备份 Obsidian Vault。安装 Git；如需同步图片、PDF 等符合附件规则的文件，另需安装 Git LFS。
-2. 打开本项目 GitHub 的 **Releases**，下载 `github-vault-sync-0.2.1.zip`。**唯一手动上传的 Release 资产**就是此 ZIP；仓库也保留同一份 [`releases/github-vault-sync-0.2.1.zip`](releases/github-vault-sync-0.2.1.zip)。GitHub 自动生成的“Source code (zip/tar.gz)”**不是可安装插件包**，因为项目根目录不收录构建后的 `main.js`。
+2. 打开本项目 GitHub 的 **Releases**，下载 `github-vault-sync-0.2.2.zip`。**唯一手动上传的 Release 资产**就是此 ZIP；仓库也保留同一份 [`releases/github-vault-sync-0.2.2.zip`](releases/github-vault-sync-0.2.2.zip)。GitHub 自动生成的“Source code (zip/tar.gz)”**不是可安装插件包**，因为项目根目录不收录构建后的 `main.js`。
 3. 保存笔记并正常退出 Obsidian，然后将 ZIP 解压到 `<Vault>/.obsidian/plugins/`，确认结果为：
 
    ```text
-   <Vault>/.obsidian/plugins/github-vault-sync/manifest.json
-   <Vault>/.obsidian/plugins/github-vault-sync/main.js
-   <Vault>/.obsidian/plugins/github-vault-sync/styles.css
+   <Vault>/.obsidian/plugins/github-vault-sync-git-lfs/manifest.json
+   <Vault>/.obsidian/plugins/github-vault-sync-git-lfs/main.js
+   <Vault>/.obsidian/plugins/github-vault-sync-git-lfs/styles.css
    ```
 
-   Windows 典型路径为 `C:\Users\<用户名>\Documents\笔记库\.obsidian\plugins\github-vault-sync\`；macOS 使用 `<Vault>/.obsidian/plugins/github-vault-sync/`。**升级时保留原有本机 `data.json`，不要删除后重建整个插件目录。**
+   Windows 典型路径为 `C:\Users\<用户名>\Documents\笔记库\.obsidian\plugins\github-vault-sync-git-lfs\`；macOS 使用 `<Vault>/.obsidian/plugins/github-vault-sync-git-lfs/`。**从 v0.2.1 或更早版本升级：**请解压到新的 `github-vault-sync-git-lfs/` 目录，不要直接覆盖旧的 `github-vault-sync/` 目录。新目录首次启动且尚无 `data.json` 时，插件会只读检查 `.obsidian/plugins/github-vault-sync/data.json`，**仅当其明确属于本插件配置 schema 时**才导入为新目录的初始配置；旧目录及其文件绝不会被修改或删除。
 
-   不要多套一层 `github-vault-sync/`。ZIP 已含全部插件文件和双语安装说明；手动安装不用再单独下载 Release 资产，也无需 Node.js、pnpm。Git 及按附件规则需要的 Git LFS 仍是**系统层依赖**。安装包不含 Token、恢复密钥或个人笔记。
-4. 重新打开 Obsidian，在「设置 → 第三方插件」启用 **GitHub Vault Sync**。适用于 **Windows 和 macOS 的 Obsidian 桌面版 1.13.0+**（也支持 Linux 桌面版）；不支持移动端。Windows、macOS 使用同一个 ZIP。
+   不要多套一层 `github-vault-sync-git-lfs/github-vault-sync-git-lfs/`。ZIP 已含全部插件文件和双语安装说明；手动安装不用再单独下载 Release 资产，也无需 Node.js、pnpm。Git 及按附件规则需要的 Git LFS 仍是**系统层依赖**。安装包不含 Token、恢复密钥或个人笔记。
+4. 重新打开 Obsidian，在「设置 → 第三方插件」启用 **GitHub Vault Sync**（`github-vault-sync-git-lfs`）。适用于 **Windows 和 macOS 的 Obsidian 桌面版 1.13.0+**（也支持 Linux 桌面版）；不支持移动端。Windows、macOS 使用同一个 ZIP。
 
-如果你当前已经安装标为 `0.4.0` 的本地原型，公开 `0.1.0` 才是**首次公开发行**；`0.2.1` 延续这一公开版本系列，不等同于内部 `0.4.0` 的版本降级或升级。无需仅为了下载公开包就替换正常运行的安装；手动替换前请备份 Vault，并保留本地的 `data.json`。
+如果你当前已经安装标为 `0.4.0` 的本地原型，公开 `0.1.0` 才是**首次公开发行**；`0.2.2` 延续这一公开版本系列，不等同于内部 `0.4.0` 的版本降级或升级。手动替换前请备份 Vault 及本机 `data.json`。
 
 ## 连接自己的私有笔记仓库
 
@@ -59,7 +60,7 @@ v0.2.1 保留先预览再同步，加入经确认的 Windows 文件名修复流�
 
 **每次都需选择冲突优先方：**本设备优先、仓库优先或逐篇决定。该选择**只针对同一路径且两边都修改过的 Markdown 笔记**；两端各自独立的改动正常合并。插件配置、加密包和二进制附件冲突仍需逐个选择。未选中的 Markdown 版本留在本地 `.github-vault-sync-conflicts/`，此目录不会上传。文件时间只供参考，不能仅凭时钟证明文本最新。如果预览后本地文件或远端提交发生变化，插件会拒绝过期的确认并要求重看预览。插件不强制推送。
 
-进度条在 Git 能报告文件／对象数量时显示阶段百分比；没有可靠上传计数时显示不确定进度，不假报进度。**及时检查**在本地改动后按设定延迟（默认 90 秒）检查，并每 5 分钟检查远端，**绝不绕过预览自动上传**。
+进度条在 Git／Git LFS 能报告文件／对象数量时显示阶段百分比与传输速率（通过 `GIT_LFS_PROGRESS` 与 `GIT_LFS_FORCE_PROGRESS` 获取）；没有可靠上传计数时显示不确定进度，不假报进度。**及时检查**在本地改动后按设定延迟（默认 90 秒）检查，并每 5 分钟检查远端，**绝不绕过预览自动上传**。
 
 ## 上传前媒体优化（v0.2.1）
 
@@ -75,13 +76,13 @@ PDF 使用 Ghostscript `/ebook`，MP4 使用 AV1，GIF 生成动态 WebP。预�
 
 ## 加密配置与恢复密钥
 
-插件 `data.json`、凭据类点文件及明确排除的特殊插件目录**不会以明文提交**。启用客户端 AES-256-GCM 加密后，它们的备份可作为 `.github-vault-sync-encrypted/vault.gvs` 密文同步。加密密钥只保存在本机。点击 **「查看并复制恢复密钥」** 才在弹窗显示并支持复制；关闭弹窗就隐藏。务必在 Vault 和 GitHub **之外**保存一份独立、安全的副本。拥有加密仓库和密钥的人可以解密插件凭据；遗失密钥则无法恢复云端密文。
+插件 `data.json`（包括 `.obsidian/plugins/github-vault-sync-git-lfs/data.json` 与旧路径 `.obsidian/plugins/github-vault-sync/data.json`）、凭据类点文件及明确排除的特殊插件目录**不会以明文提交**。启用客户端 AES-256-GCM 加密后，它们的备份可作为 `.github-vault-sync-encrypted/vault.gvs` 密文同步，并兼容仍使用旧插件 ID 的设备。加密密钥只保存在本机。点击 **「查看并复制恢复密钥」** 才在弹窗显示并支持复制；关闭弹窗就隐藏。务必在 Vault 和 GitHub **之外**保存一份独立、安全的副本。拥有加密仓库和密钥的人可以解密插件凭据；遗失密钥则无法恢复云端密文。
 
 另一台桌面设备应先安装插件、绑定同一私有笔记仓库，在本机导入恢复密钥、获取加密包，再选择「恢复加密配置」。新恢复密钥和恢复备份默认保存在 macOS 当前用户的 `Library/Application Support/github-vault-sync-backups/`，或 Windows 当前用户的 `%APPDATA%\github-vault-sync-backups\`（Linux 则是 XDG 用户数据目录）。请用操作系统账户权限保护本机 Vault 与 `data.json`；Windows ACL 不能等同于 Unix 的 `chmod`。恢复前会备份被覆盖的本地文件，默认保留本设备当前的 GitHub 登录。恢复后重启 Obsidian。远端加密包或可执行插件代码有更新时，不会被自动应用，须手动审核。
 
 ## 跨平台验证
 
-macOS／Windows CI 会运行 TypeScript 检查、临时本地 Git/Git LFS 集成测试和生产构建。**Release 标签 CI 还会核对 ZIP 与构建产物；`main`／PR 开发构建不要求提供未发布版本的 ZIP。**CI 不是 Windows 的 Obsidian 图形界面实机测试，也无法保证适配所有第三方主题或 Git 安装方式。本轮另在 macOS Obsidian 1.14.4 宿主验证 v0.2.1 运行版本、五个设置页、媒体预览／复制交互、配置安全迁移，以及不执行删除的远程重建确认门控；Windows 原生 Obsidian GUI 验收继续延期。详见[验证范围](docs/VALIDATION_v0.2.1.md)；遇到平台问题请提供系统、Obsidian 版本及不含密钥的诊断信息。CI 不接触真实笔记库或 GitHub Token。
+macOS／Windows CI 会运行 TypeScript 检查、临时本地 Git/Git LFS 集成测试和生产构建。**Release 标签 CI 还会核对 ZIP 与构建产物；`main`／PR 开发构建不要求提供未发布版本的 ZIP。**CI 不是 Windows 的 Obsidian 图形界面实机测试，也无法保证适配所有第三方主题或 Git 安装方式。v0.2.2 已在 macOS 通过本机 TypeScript 检查、24 个测试文件／113 项测试、生产构建与 ZIP 校验；此前 macOS Obsidian 宿主检查覆盖 v0.2.1，Windows 原生 Obsidian GUI 验收继续延期。详见 [v0.2.2 发布说明](docs/RELEASE_NOTES_v0.2.2.md)与[验证范围](docs/VALIDATION_v0.2.1.md)；遇到平台问题请提供系统、Obsidian 版本及不含密钥的诊断信息。CI 不接触真实笔记库或 GitHub Token。
 
 ## UI Motion 界面动效导览（v0.1.3）
 
@@ -120,7 +121,7 @@ macOS／Windows CI 会运行 TypeScript 检查、临时本地 Git/Git LFS 集成
 
 ## 转发项目
 
-可使用[中英双语可转发简介](docs/SHARE.md#简体中文)及 v0.2.1 安装链接介绍项目。界面素材仅含示意数据；转发时不要附上自己的真实笔记库或凭据。
+可使用[中英双语可转发简介](docs/SHARE.md#简体中文)及 v0.2.2 安装链接介绍项目。界面素材仅含示意数据；转发时不要附上自己的真实笔记库或凭据。
 
 ## 参与开发与反馈
 
@@ -135,7 +136,7 @@ pnpm test
 pnpm build
 ```
 
-构建产物为项目根目录的 `main.js`；发布者可运行 `python scripts/release_archive.py build` 生成并校验白名单 ZIP。包内采用 `docs/install/` 下的独立中英说明，不直接复制仓库 README；在线动效与文档链接固定到本版标签。安装到 Vault 的只需 `manifest.json`、`main.js`、`styles.css`。现成安装包请使用唯一的 [Release ZIP](releases/github-vault-sync-0.2.1.zip)。开发时先读[中英双语公开接手指南](PROJECT_CONTEXT.md#简体中文)，再按需读[公开脱敏开发历程](docs/PROJECT_HISTORY.md)中的决策和验证记录。本机 PROJECT、原始聊天和真实用户数据不公开。
+构建产物为项目根目录的 `main.js`；发布者可运行 `python scripts/release_archive.py build` 生成并校验白名单 ZIP（包内顶层目录由 `manifest.json` 的 `id` 生成，即 `github-vault-sync-git-lfs/`）。包内采用 `docs/install/` 下的独立中英说明，不直接复制仓库 README；在线动效与文档链接固定到本版标签。安装到 Vault 的只需 `manifest.json`、`main.js`、`styles.css`。现成安装包请使用唯一的 [Release ZIP](releases/github-vault-sync-0.2.2.zip)。开发时先读[中英双语公开接手指南](PROJECT_CONTEXT.md#简体中文)，再按需读[公开脱敏开发历程](docs/PROJECT_HISTORY.md)中的决策和验证记录。本机 PROJECT、原始聊天和真实用户数据不公开。
 
 ## 安全提示
 

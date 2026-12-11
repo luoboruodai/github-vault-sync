@@ -27,12 +27,15 @@ import { compareVaultPaths } from './migration';
 import { scanMediaForOptimization } from './media-scan';
 import { categorizeChanges, isMarkdownNote } from './sync-preview';
 import { ensureConflictDirectory, localExcludeEntries, readSyncPolicy, writeSyncPolicy } from './policy';
+import { normalizeSettings } from './settings';
 import {
   ensureDirectory,
   formatBytes,
   isLikelySensitivePath,
   isSafeRelativePath,
   matchesAnyPattern,
+  pluginDataPath,
+  readJsonFile,
   scanVault,
   sha256File
 } from './utils';
@@ -128,8 +131,9 @@ export class SyncEngine {
 
   private progressFromGit(transfer: GitTransferProgress): void {
     const label = transfer.kind === 'lfs' ? 'Git LFS 附件' : 'Git 提交对象';
+    const rate = transfer.rate ? ` · ${transfer.rate}` : '';
     this.update({ phase: 'uploading', progress: transfer.percent,
-      progressDetail: `${label} ${transfer.completed}/${transfer.total}（按对象数）` });
+      progressDetail: `${label} ${transfer.completed}/${transfer.total}（按对象数）${rate}` });
   }
 
   private async pushWithProgress(branch: string): Promise<void> {
@@ -950,8 +954,8 @@ export class SyncEngine {
     try {
       const restored = await restoreEncryptedBundle(this.vaultPath, this.settings, restoreSelf);
       if (restoreSelf) {
-        const own = JSON.parse(await fs.readFile(path.join(this.vaultPath, '.obsidian', 'plugins', 'github-vault-sync', 'data.json'), 'utf8')) as GithubVaultSyncSettings;
-        Object.assign(this.settings, own);
+        const own = await readJsonFile<GithubVaultSyncSettings>(pluginDataPath(this.vaultPath));
+        if (own) Object.assign(this.settings, normalizeSettings(own).settings);
       }
       this.settings.lastStatus = 'synced';
       await this.persist();

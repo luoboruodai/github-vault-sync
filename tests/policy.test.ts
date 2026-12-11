@@ -39,6 +39,7 @@ it('keeps every plugin data.json local even if the editable exclude list is empt
   const { DEFAULT_SETTINGS } = await import('../src/types');
   const entries = localExcludeEntries({ ...DEFAULT_SETTINGS, includeObsidian: true, excludePatterns: [] });
   expect(entries).toContain('.obsidian/plugins/**/data.json');
+  expect(entries).toContain('.obsidian/plugins/github-vault-sync-git-lfs/data.json');
   expect(entries).toContain('.obsidian/plugins/github-vault-sync/data.json');
 });
 

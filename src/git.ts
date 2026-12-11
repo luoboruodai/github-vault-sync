@@ -41,6 +41,7 @@ export interface GitRunOptions {
   timeoutMs?: number;
   allowFailure?: boolean;
   onOutput?: (chunk: string) => void;
+  env?: NodeJS.ProcessEnv;
 }
 
 export interface GitTransferProgress {
@@ -48,11 +49,13 @@ export interface GitTransferProgress {
   completed: number;
   total: number;
   percent: number;
+  bytes?: string;
+  rate?: string;
 }
 
 /** Parse progress reported by Git/LFS, without claiming bytes we cannot measure. */
 export function parseGitTransferProgress(text: string): GitTransferProgress | null {
-  const regex = /(Uploading LFS objects|Writing objects):\s*(\d+)%\s*\((\d+)\/(\d+)\)/g;
+  const regex = /(Uploading LFS objects|Writing objects):\s*(\d+)%\s*\((\d+)\/(\d+)\)(?:\s*,\s*([0-9.]+\s*[KMGT]?i?B)\s*\|\s*([0-9.]+\s*[KMGT]?i?B\/s))?/g;
   let match: RegExpExecArray | null;
   let latest: GitTransferProgress | null = null;
   while ((match = regex.exec(text)) !== null) {
@@ -65,6 +68,8 @@ export function parseGitTransferProgress(text: string): GitTransferProgress | nu
       total,
       percent: Math.min(100, Math.max(0, Number(match[2])))
     };
+    if (match[5]) latest.bytes = match[5].trim();
+    if (match[6]) latest.rate = match[6].trim();
   }
   return latest;
 }
@@ -153,6 +158,7 @@ export class GitService {
         env.GITHUB_VAULT_SYNC_TOKEN = this.authToken;
         env.GITHUB_VAULT_SYNC_USERNAME = 'oauth2';
       }
+      Object.assign(env, options.env);
 
       const commandArgs = withGitHttpProxy(args, this.settings.gitHttpProxy);
       return await new Promise<GitCommandResult>((resolve, reject) => {
@@ -530,20 +536,43 @@ export class GitService {
     // longer than a normal Git request on a slow connection.
     let recent = '';
     let last = '';
-    const args = ['push', ...(force ? ['--force'] : []), '--set-upstream', 'origin', branch];
-    await this.run(args, {
-      timeoutMs: 3 * 60 * 60 * 1000,
-      onOutput: (chunk) => {
-        recent = (recent + chunk.replace(/\x1b\[[0-9;]*m/g, '')).slice(-4096);
-        const progress = parseGitTransferProgress(recent);
-        if (!progress) return;
-        const key = `${progress.kind}:${progress.completed}/${progress.total}`;
-        if (key !== last) {
-          last = key;
-          onProgress?.(progress);
-        }
+    const emit = (progress: GitTransferProgress | null): void => {
+      if (!progress) return;
+      const key = `${progress.kind}:${progress.completed}/${progress.total}:${progress.rate ?? ''}`;
+      if (key !== last) {
+        last = key;
+        onProgress?.(progress);
       }
-    });
+    };
+    // git-lfs hides its progress meter when stderr is not a TTY, which is
+    // always the case when spawned from Obsidian. GIT_LFS_PROGRESS makes it
+    // write the same updates to a file we can poll; GIT_LFS_FORCE_PROGRESS
+    // keeps the stderr meter alive as a fallback channel.
+    const progressDir = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-lfs-progress-'));
+    const progressFile = path.join(progressDir, 'progress.log');
+    const poll = setInterval(() => {
+      void fs.readFile(progressFile, 'utf8')
+        .then((text) => emit(parseGitTransferProgress(text.slice(-4096))))
+        .catch(() => undefined);
+    }, 500);
+    poll.unref?.();
+    const args = ['push', ...(force ? ['--force'] : []), '--set-upstream', 'origin', branch];
+    try {
+      await this.run(args, {
+        timeoutMs: 3 * 60 * 60 * 1000,
+        env: {
+          GIT_LFS_PROGRESS: progressFile,
+          GIT_LFS_FORCE_PROGRESS: '1'
+        },
+        onOutput: (chunk) => {
+          recent = (recent + chunk.replace(/\x1b\[[0-9;]*m/g, '')).slice(-4096);
+          emit(parseGitTransferProgress(recent));
+        }
+      });
+    } finally {
+      clearInterval(poll);
+      await removeIfExists(progressDir);
+    }
   }
 
   async fastForward(remoteRef: string): Promise<void> {
