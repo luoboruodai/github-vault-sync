@@ -21,7 +21,7 @@ import { buildRemoteRebuildChecklist, executeRemoteRebuild, RemoteRebuildConfirm
 import { backupDataDirectory } from './platform-paths';
 import { isMarkdownNote } from './sync-preview';
 import { nextSettingsTab, SETTINGS_TABS, SettingsSection, showSettingsTab } from './settings-tabs';
-import { normalizeHttpProxy, normalizeSettings } from './settings';
+import { loadInitialPluginSettings, normalizeHttpProxy, normalizeSettings } from './settings';
 import { planWindowsPathRepairs, WindowsPathRepair } from './path-repair';
 import {
   ConflictChoice,
@@ -38,7 +38,7 @@ import {
   SyncSnapshot,
   VaultScan
 } from './types';
-import { formatBytes, formatDateTime, isLikelySensitivePath, isSafeRelativePath, matchesAnyPattern, scanVault } from './utils';
+import { formatBytes, formatDateTime, isLikelySensitivePath, isSafeRelativePath, matchesAnyPattern, pluginDataPath, scanVault } from './utils';
 
 function vaultBasePath(app: App): string {
   const adapter = app.vault.adapter as unknown as { getBasePath?: () => string; basePath?: string };
@@ -144,11 +144,14 @@ export default class GithubVaultSyncPlugin extends Plugin {
   private readonly snapshotListeners = new Set<(snapshot: SyncSnapshot) => void>();
 
   async onload(): Promise<void> {
-    const loaded = await this.loadData() as Partial<GithubVaultSyncSettings> | null;
-    const normalized = normalizeSettings(loaded);
-    this.settings = normalized.settings;
     this.vaultPath = vaultBasePath(this.app);
-    if (normalized.changed) await this.saveSensitiveSettings();
+    const initial = await loadInitialPluginSettings(this.vaultPath, () => this.loadData());
+    const normalized = normalizeSettings(initial.loaded);
+    this.settings = normalized.settings;
+    if (initial.migratedFromLegacy || normalized.changed) await this.saveSensitiveSettings();
+    if (initial.migratedFromLegacy) {
+      new Notice('GitHub Vault Sync 已从旧插件目录 github-vault-sync 迁移初始配置到 github-vault-sync-git-lfs；原目录未改动。', 10000);
+    }
     this.engine = new SyncEngine(
       this.vaultPath,
       this.settings,
@@ -266,7 +269,7 @@ export default class GithubVaultSyncPlugin extends Plugin {
     // POSIX modes do not provide equivalent Windows access control; on Windows
     // the Vault's ACL must be managed by its owner.
     if (process.platform !== 'win32') {
-      await fs.chmod(path.join(this.vaultPath, '.obsidian', 'plugins', 'github-vault-sync', 'data.json'), 0o600);
+      await fs.chmod(pluginDataPath(this.vaultPath), 0o600);
     }
   }
 

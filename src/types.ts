@@ -243,7 +243,10 @@ export interface LogEntry {
   message: string;
 }
 
-export const PLUGIN_ID = 'github-vault-sync';
+export const PLUGIN_ID = 'github-vault-sync-git-lfs';
+export const LEGACY_PLUGIN_ID = 'github-vault-sync';
+export const PLUGIN_DATA_REL_PATH = `.obsidian/plugins/${PLUGIN_ID}/data.json`;
+export const LEGACY_PLUGIN_DATA_REL_PATH = `.obsidian/plugins/${LEGACY_PLUGIN_ID}/data.json`;
 export const PLUGIN_NAME = 'GitHub Vault Sync';
 export const SYNC_MANIFEST = '.github-vault-sync.json';
 export const GIT_ATTRIBUTES = '.gitattributes';
@@ -258,6 +261,7 @@ export const DEFAULT_EXCLUDE_PATTERNS = [
   '**/*.log',
   '.github-vault-sync-conflicts/**',
   '.github-vault-sync-encrypted/*.tmp-*',
+  '.obsidian/plugins/github-vault-sync-git-lfs/data.json',
   '.obsidian/plugins/github-vault-sync/data.json',
   // Plugin configuration may contain tokens with unrecognized key names.
   '.obsidian/plugins/**/data.json',

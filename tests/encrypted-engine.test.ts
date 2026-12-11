@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ENCRYPTED_BUNDLE, generateRecoveryKey, prepareEncryptedBundle } from '../src/encrypted-bundle';
 import { SyncEngine } from '../src/sync-engine';
-import { DEFAULT_SETTINGS } from '../src/types';
+import { DEFAULT_SETTINGS, LEGACY_PLUGIN_ID, PLUGIN_ID } from '../src/types';
 
 const exec = promisify(execFile);
 const roots: string[] = [];
@@ -116,5 +116,40 @@ describe('encrypted plugin content in Git synchronization', () => {
     expect(result.ok).toBe(false);
     expect(result.message).toContain('changed after the preview');
     expect((await exec('git', ['--git-dir', remote, 'rev-parse', 'refs/heads/main'])).stdout.trim()).toBe(approvedHead);
+  });
+
+  it('restores own encrypted settings from a legacy-ID device into the current plugin ID settings', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-legacy-restore-'));
+    roots.push(root);
+    const sourceVault = path.join(root, 'source');
+    const targetVault = path.join(root, 'target');
+    const key = generateRecoveryKey();
+    const binding = { owner: 'local', name: 'remote', branch: 'main', remoteUrl: 'https://example.invalid/local/remote.git', private: true };
+    await fs.mkdir(path.join(sourceVault, '.obsidian', 'plugins', LEGACY_PLUGIN_ID), { recursive: true });
+    await fs.mkdir(path.join(sourceVault, '.github-vault-sync-encrypted'), { recursive: true });
+    await fs.writeFile(path.join(sourceVault, '.obsidian', 'plugins', LEGACY_PLUGIN_ID, 'data.json'), JSON.stringify({
+      ...DEFAULT_SETTINGS,
+      token: 'SOURCE_DEVICE_TOKEN',
+      gitUserName: 'Restored Author',
+      repo: binding
+    }));
+    const sourceSettings = { ...DEFAULT_SETTINGS, token: 'SOURCE_DEVICE_TOKEN', repo: binding,
+      encryptedSyncEnabled: true, encryptionKey: key, encryptedFolders: [] };
+    expect((await prepareEncryptedBundle(sourceVault, sourceSettings)).changed).toBe(true);
+
+    await fs.mkdir(path.join(targetVault, '.github-vault-sync-encrypted'), { recursive: true });
+    await fs.copyFile(path.join(sourceVault, ENCRYPTED_BUNDLE), path.join(targetVault, ENCRYPTED_BUNDLE));
+    const targetSettings = { ...DEFAULT_SETTINGS, token: 'TARGET_DEVICE_TOKEN', repo: binding,
+      encryptedSyncEnabled: true, encryptionKey: key, encryptedFolders: [] };
+    let persisted: Record<string, unknown> | null = null;
+    const engine = new SyncEngine(targetVault, targetSettings, async () => {
+      persisted = JSON.parse(await fs.readFile(path.join(targetVault, '.obsidian', 'plugins', PLUGIN_ID, 'data.json'), 'utf8'));
+    }, () => undefined, () => undefined);
+    const result = await engine.restoreEncryptedSettings(true);
+    expect(result.ok).toBe(true);
+    expect(targetSettings.token).toBe('SOURCE_DEVICE_TOKEN');
+    expect(targetSettings.gitUserName).toBe('Restored Author');
+    expect(persisted).not.toBeNull();
+    expect((persisted as unknown as Record<string, unknown>).token).toBe('SOURCE_DEVICE_TOKEN');
   });
 });

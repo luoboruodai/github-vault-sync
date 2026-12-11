@@ -5,6 +5,9 @@ import {
   DEFAULT_EXCLUDE_PATTERNS,
   DEFAULT_LFS_PATTERNS,
   GithubVaultSyncSettings,
+  LEGACY_PLUGIN_DATA_REL_PATH,
+  PLUGIN_DATA_REL_PATH,
+  PLUGIN_ID,
   SYNC_MANIFEST,
   SyncManifest,
   VaultFile,
@@ -174,8 +177,13 @@ export function looksSensitive(content: string, relPath: string): boolean {
 }
 
 export function isLikelySensitivePath(relPath: string): boolean {
-  const lower = relPath.toLowerCase();
-  return lower.includes('secret') || lower.includes('credential') || lower.endsWith('.pem') || lower.endsWith('.key');
+  const lower = normalizeRelPath(relPath).toLowerCase();
+  return lower === PLUGIN_DATA_REL_PATH || lower === LEGACY_PLUGIN_DATA_REL_PATH
+    || lower.includes('secret') || lower.includes('credential') || lower.endsWith('.pem') || lower.endsWith('.key');
+}
+
+export function pluginDataPath(vaultPath: string, pluginId: string = PLUGIN_ID): string {
+  return path.join(vaultPath, '.obsidian', 'plugins', pluginId, 'data.json');
 }
 
 async function walkFiles(root: string, current = root, output: string[] = [], embeddedGitRoots: string[] = []): Promise<string[]> {

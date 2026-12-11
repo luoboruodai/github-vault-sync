@@ -58,6 +58,26 @@ it('includes vetted plugin bundles and themes while always excluding plugin data
   expect(scan.excluded.map((file) => file.path)).toContain('.obsidian/plugins/demo-plugin/data.json');
 });
 
+it('excludes both the current and legacy plugin data.json paths as sensitive', async () => {
+  const vault = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-own-data-'));
+  temporaryDirectories.push(vault);
+  for (const id of ['github-vault-sync-git-lfs', 'github-vault-sync']) {
+    const dir = path.join(vault, '.obsidian', 'plugins', id);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'data.json'), '{"customAuthValue":"local-only"}\n');
+  }
+  const scan = await scanVault(vault, settings({ includeObsidian: true, excludePatterns: [] }));
+  expect(scan.included.map((file) => file.path)).toEqual([]);
+  expect(scan.sensitive.map((file) => file.path).sort()).toEqual([
+    '.obsidian/plugins/github-vault-sync-git-lfs/data.json',
+    '.obsidian/plugins/github-vault-sync/data.json'
+  ]);
+  expect(scan.excluded.map((file) => file.path).sort()).toEqual([
+    '.obsidian/plugins/github-vault-sync-git-lfs/data.json',
+    '.obsidian/plugins/github-vault-sync/data.json'
+  ]);
+});
+
 it('blocks actual hardcoded tokens in plugin bundles', async () => {
   const vault = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-plugin-token-'));
   temporaryDirectories.push(vault);

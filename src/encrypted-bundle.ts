@@ -2,7 +2,12 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEq
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { GithubVaultSyncSettings } from './types';
+import {
+  GithubVaultSyncSettings,
+  LEGACY_PLUGIN_DATA_REL_PATH,
+  PLUGIN_DATA_REL_PATH
+} from './types';
+import { isOwnPluginSettings } from './settings';
 import { ensureDirectory, isSafeRelativePath, normalizeRelPath } from './utils';
 import { backupDataDirectory } from './platform-paths';
 
@@ -68,7 +73,7 @@ async function collectFiles(vaultPath: string, settings: GithubVaultSyncSettings
   const entries: Entry[] = [];
   const seen = new Set<string>();
   let totalBytes = 0;
-  async function addFile(absolute: string, sanitizeSelf = false): Promise<void> {
+  async function addFile(absolute: string): Promise<void> {
     const rel = normalizeRelPath(path.relative(vaultPath, absolute));
     if (!allowedPayloadPath(rel, folders) || seen.has(rel)) return;
     const stat = await fs.lstat(absolute);
@@ -76,16 +81,24 @@ async function collectFiles(vaultPath: string, settings: GithubVaultSyncSettings
     if (stat.size > MAX_BYTES) throw new Error(`Encrypted plugin file is too large: ${rel}`);
     let bytes = await fs.readFile(absolute);
     if (rel.endsWith('/data.json')) {
+      let config: unknown;
+      let parsed = false;
       try {
-        const config = JSON.parse(bytes.toString('utf8')) as Record<string, unknown>;
-        if (sanitizeSelf) {
+        config = JSON.parse(bytes.toString('utf8'));
+        parsed = true;
+      } catch (error) {
+        if (rel === PLUGIN_DATA_REL_PATH) throw error;
+        // Preserve another plugin's non-JSON data verbatim if it is in use.
+      }
+      if (parsed) {
+        const sanitizeSelf = rel === PLUGIN_DATA_REL_PATH
+          || (rel === LEGACY_PLUGIN_DATA_REL_PATH && isOwnPluginSettings(config));
+        if (sanitizeSelf && config && typeof config === 'object' && !Array.isArray(config)) {
+          const record = config as Record<string, unknown>;
           for (const key of ['encryptionKey', 'encryptionLastDigest', 'logEntries', 'lastError', 'lastStatus', 'lastRemoteSha',
-            'pendingMerge', 'autoSyncEnabled', 'autoSyncDelaySeconds', 'startupCheck']) delete config[key];
+            'pendingMerge', 'autoSyncEnabled', 'autoSyncDelaySeconds', 'startupCheck']) delete record[key];
         }
         bytes = Buffer.from(`${JSON.stringify(canonicalJson(config))}\n`, 'utf8');
-      } catch (error) {
-        if (sanitizeSelf) throw error;
-        // Preserve another plugin's non-JSON data verbatim if it is in use.
       }
     }
     totalBytes += bytes.length;
@@ -99,7 +112,7 @@ async function collectFiles(vaultPath: string, settings: GithubVaultSyncSettings
     const file = path.join(plugins, plugin.name, 'data.json');
     try { await fs.lstat(file); }
     catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue; throw error; }
-    await addFile(file, plugin.name === 'github-vault-sync');
+    await addFile(file);
   }
   async function walk(directory: string): Promise<void> {
     for (const file of await fs.readdir(directory, { withFileTypes: true })) {
@@ -119,6 +132,14 @@ async function collectFiles(vaultPath: string, settings: GithubVaultSyncSettings
   return entries;
 }
 
+function stripSelfCredentials(entry: Entry): Entry {
+  try {
+    const config = JSON.parse(Buffer.from(entry.data, 'base64').toString('utf8')) as Record<string, unknown>;
+    for (const key of ['token', 'authType', 'oauthClientId', 'gitHttpProxy']) delete config[key];
+    return { ...entry, data: Buffer.from(`${JSON.stringify(canonicalJson(config))}\n`, 'utf8').toString('base64') };
+  } catch { return entry; }
+}
+
 function digestPayload(payload: Payload, recoveryKey: string): string {
   // Credentials identify a device, not the shared encrypted configuration.
   // Excluding them from the digest prevents two devices with different PATs
@@ -127,15 +148,26 @@ function digestPayload(payload: Payload, recoveryKey: string): string {
   const digestPayload = {
     ...payload,
     entries: payload.entries.map((entry) => {
-      if (entry.path !== '.obsidian/plugins/github-vault-sync/data.json') return entry;
+      if (entry.path === PLUGIN_DATA_REL_PATH) return stripSelfCredentials(entry);
+      if (entry.path !== LEGACY_PLUGIN_DATA_REL_PATH) return entry;
       try {
-        const config = JSON.parse(Buffer.from(entry.data, 'base64').toString('utf8')) as Record<string, unknown>;
-        for (const key of ['token', 'authType', 'oauthClientId', 'gitHttpProxy']) delete config[key];
-        return { ...entry, data: Buffer.from(`${JSON.stringify(canonicalJson(config))}\n`, 'utf8').toString('base64') };
+        const config: unknown = JSON.parse(Buffer.from(entry.data, 'base64').toString('utf8'));
+        return isOwnPluginSettings(config) ? stripSelfCredentials(entry) : entry;
       } catch { return entry; }
     })
   };
   const plain = Buffer.from(JSON.stringify(digestPayload), 'utf8');
+  return createHmac('sha256', decodeKey(recoveryKey)).update(plain).digest('hex');
+}
+
+function legacyPluginIdDigestPayload(payload: Payload, recoveryKey: string): string {
+  // Pre-v0.2.2 bundles always treated the legacy plugin ID path as self.
+  const normalized = {
+    ...payload,
+    entries: payload.entries.map((entry) =>
+      entry.path === LEGACY_PLUGIN_DATA_REL_PATH ? stripSelfCredentials(entry) : entry)
+  };
+  const plain = Buffer.from(JSON.stringify(normalized), 'utf8');
   return createHmac('sha256', decodeKey(recoveryKey)).update(plain).digest('hex');
 }
 
@@ -172,12 +204,16 @@ function decryptPayload(envelope: Envelope, recoveryKey: string): Payload {
   const zipped = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
   const plain = gunzipSync(zipped, { maxOutputLength: MAX_ARCHIVE_BYTES });
   const parsed = JSON.parse(plain.toString('utf8')) as Payload;
-  const expected = Buffer.from(digestPayload(parsed, recoveryKey), 'hex');
-  const legacyExpected = Buffer.from(legacyDigestPayload(parsed, recoveryKey), 'hex');
   const actual = Buffer.from(envelope.digest, 'hex');
-  const matchesNormalized = actual.length === expected.length && timingSafeEqual(actual, expected);
-  const matchesLegacy = actual.length === legacyExpected.length && timingSafeEqual(actual, legacyExpected);
-  if (!matchesNormalized && !matchesLegacy) throw new Error('Encrypted bundle checksum mismatch');
+  const matches = [
+    digestPayload(parsed, recoveryKey),
+    legacyPluginIdDigestPayload(parsed, recoveryKey),
+    legacyDigestPayload(parsed, recoveryKey)
+  ].some((candidate) => {
+    const expected = Buffer.from(candidate, 'hex');
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  });
+  if (!matches) throw new Error('Encrypted bundle checksum mismatch');
   if (parsed.version !== 1 || !Array.isArray(parsed.entries) || parsed.entries.length !== envelope.entries) {
     throw new Error('Invalid encrypted bundle payload');
   }
@@ -278,15 +314,28 @@ export async function restoreEncryptedBundle(vaultPath: string, settings: Github
   const seen = new Set<string>();
   const safe: Array<{ path: string; data: Buffer; mode: number }> = [];
   let totalBytes = 0;
+  const currentSelf = payload.entries.find((entry) => entry.path === PLUGIN_DATA_REL_PATH);
+  const legacySelf = payload.entries.find((entry) => {
+    if (entry.path !== LEGACY_PLUGIN_DATA_REL_PATH) return false;
+    try { return isOwnPluginSettings(JSON.parse(Buffer.from(entry.data, 'base64').toString('utf8'))); }
+    catch { return false; }
+  });
+  const chosenSelf = currentSelf ?? legacySelf;
   for (const entry of payload.entries) {
     if (!allowedPayloadPath(entry.path, folders) || seen.has(entry.path) || !Number.isInteger(entry.mode)) {
       throw new Error('Unsafe or duplicate path in encrypted bundle');
     }
     seen.add(entry.path);
-    if (!restoreSelf && entry.path === '.obsidian/plugins/github-vault-sync/data.json') continue;
+    const isSelfEntry = entry.path === PLUGIN_DATA_REL_PATH || (legacySelf !== undefined && entry.path === LEGACY_PLUGIN_DATA_REL_PATH);
+    if (isSelfEntry && (!restoreSelf || entry !== chosenSelf)) continue;
     let data = Buffer.from(entry.data, 'base64');
-    if (entry.path === '.obsidian/plugins/github-vault-sync/data.json') {
-      const own = JSON.parse(data.toString('utf8')) as Record<string, unknown>;
+    let targetPath = entry.path;
+    if (isSelfEntry) {
+      const parsed: unknown = JSON.parse(data.toString('utf8'));
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Archived plugin settings are not a JSON object');
+      }
+      const own = parsed as Record<string, unknown>;
       const archivedRepo = own.repo as { owner?: string; name?: string } | undefined;
       if (archivedRepo?.owner !== settings.repo?.owner || archivedRepo?.name !== settings.repo?.name) {
         throw new Error('Archived plugin credentials belong to another repository');
@@ -299,10 +348,13 @@ export async function restoreEncryptedBundle(vaultPath: string, settings: Github
       own.lastRemoteSha = settings.lastRemoteSha;
       own.pendingMerge = settings.pendingMerge;
       data = Buffer.from(`${JSON.stringify(own, null, 2)}\n`);
+      // Restore own settings into the current plugin ID folder, even when the
+      // archive was written under the pre-v0.2.2 legacy plugin ID.
+      targetPath = PLUGIN_DATA_REL_PATH;
     }
     totalBytes += data.length;
     if (data.length > MAX_BYTES || totalBytes > MAX_BYTES) throw new Error('Encrypted bundle is too large to restore');
-    safe.push({ path: entry.path, data, mode: entry.mode & 0o777 });
+    safe.push({ path: targetPath, data, mode: entry.mode & 0o777 });
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backup = path.join(backupRoot ?? path.join(backupDataDirectory(), 'restores'), stamp);

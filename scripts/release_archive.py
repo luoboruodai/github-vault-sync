@@ -13,7 +13,11 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-PREFIX = 'github-vault-sync/'
+MANIFEST = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
+PLUGIN_ID = MANIFEST['id']
+if not isinstance(PLUGIN_ID, str) or not re.fullmatch(r'[a-z0-9-]+', PLUGIN_ID):
+    raise ValueError('Manifest plugin ID must be a lowercase directory-safe identifier')
+PREFIX = f'{PLUGIN_ID}/'
 # Explicit source -> install mapping: repository READMEs contain links to files
 # deliberately absent from the ZIP. Ship independent, offline-usable guides.
 MEMBERS = {
@@ -26,11 +30,11 @@ MEMBERS = {
 
 
 def release_path() -> Path:
-    manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
+    manifest = MANIFEST
     package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
     versions = json.loads((ROOT / 'versions.json').read_text(encoding='utf-8'))
     version = manifest['version']
-    if manifest['id'] != PREFIX.rstrip('/') or package['version'] != version:
+    if manifest['id'] != PLUGIN_ID or package['version'] != version:
         raise ValueError('The package and manifest versions or plugin IDs do not match')
     if not manifest.get('isDesktopOnly') or versions.get(version) != manifest['minAppVersion']:
         raise ValueError('The desktop manifest and versions.json do not match')
@@ -68,7 +72,10 @@ def verify(archive: Path) -> None:
         for name, source in MEMBERS.items():
             if z.read(PREFIX + name) != (ROOT / source).read_bytes():
                 raise ValueError(f'Release ZIP member differs from reviewed source: {name}')
-        version = json.loads(z.read(PREFIX + 'manifest.json'))['version']
+        packaged_manifest = json.loads(z.read(PREFIX + 'manifest.json'))
+        if packaged_manifest.get('id') != PLUGIN_ID or packaged_manifest.get('version') != MANIFEST['version']:
+            raise ValueError('Release ZIP manifest ID or version does not match manifest.json')
+        version = packaged_manifest['version']
         for name in ('README.md', 'README.zh-CN.md'):
             guide = z.read(PREFIX + name).decode('utf-8')
             if f'v{version}' not in guide.splitlines()[0]:

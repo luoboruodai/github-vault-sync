@@ -5,7 +5,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
-const prefix = 'github-vault-sync/';
+const pluginId = 'github-vault-sync-git-lfs';
+const prefix = `${pluginId}/`;
 
 async function fixture(run: (root: string, archive: string) => Promise<void>): Promise<void> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'gvs-release-'));
@@ -13,7 +14,7 @@ async function fixture(run: (root: string, archive: string) => Promise<void>): P
     await fs.mkdir(path.join(root, 'scripts'));
     await fs.mkdir(path.join(root, 'docs', 'install'), { recursive: true });
     await fs.copyFile(path.resolve(__dirname, '..', 'scripts', 'release_archive.py'), path.join(root, 'scripts', 'release_archive.py'));
-    await fs.writeFile(path.join(root, 'manifest.json'), JSON.stringify({ id: 'github-vault-sync', version: '0.1.3', minAppVersion: '1.13.0', isDesktopOnly: true }));
+    await fs.writeFile(path.join(root, 'manifest.json'), JSON.stringify({ id: pluginId, version: '0.1.3', minAppVersion: '1.13.0', isDesktopOnly: true }));
     await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({ version: '0.1.3' }));
     await fs.writeFile(path.join(root, 'versions.json'), JSON.stringify({ '0.1.3': '1.13.0' }));
     await fs.writeFile(path.join(root, 'main.js'), '/* test-only compiled fixture */\n');
@@ -44,10 +45,24 @@ describe('portable release archive', () => {
     await fixture(async (root, archive) => {
       command(root, 'build');
       command(root, 'verify');
-      const actual = JSON.parse(execFileSync(python, ['-c', 'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); print(json.dumps({"names":z.namelist(),"guide":z.read("github-vault-sync/README.md").decode()}))', archive], { encoding: 'utf8' }));
+      const actual = JSON.parse(execFileSync(python, ['-c', 'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); print(json.dumps({"names":z.namelist(),"guide":z.read(sys.argv[2]+"/README.md").decode()}))', archive, pluginId], { encoding: 'utf8' }));
       expect(actual.names).toEqual([prefix, ...['manifest.json', 'main.js', 'styles.css', 'README.md', 'README.zh-CN.md'].map(name => prefix + name)]);
       expect(actual.guide).toBe(await fs.readFile(path.join(root, 'docs', 'install', 'README.md'), 'utf8'));
       expect(actual.guide).not.toContain('repository-only');
+    });
+  });
+
+  it('derives the ZIP member prefix from manifest.json so the install folder matches manifest.id', async () => {
+    await fixture(async (root) => {
+      const manifestPath = path.join(root, 'manifest.json');
+      await fs.writeFile(manifestPath, JSON.stringify({ id: 'custom-sync-id', version: '0.1.3', minAppVersion: '1.13.0', isDesktopOnly: true }));
+      command(root, 'build');
+      command(root, 'verify');
+      const names = JSON.parse(execFileSync(python, ['-c', 'import json,sys,zipfile; print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))', path.join(root, 'releases', 'github-vault-sync-0.1.3.zip')], { encoding: 'utf8' })) as string[];
+      expect(names[0]).toBe('custom-sync-id/');
+      expect(names).toContain('custom-sync-id/manifest.json');
+      await fs.writeFile(manifestPath, JSON.stringify({ id: '../escape', version: '0.1.3', minAppVersion: '1.13.0', isDesktopOnly: true }));
+      rejection(root, 'build', 'Manifest plugin ID must be a lowercase directory-safe identifier');
     });
   });
 
@@ -78,7 +93,7 @@ describe('portable release archive', () => {
   it('rejects an unallowlisted member appended to the ZIP', async () => {
     await fixture(async (root, archive) => {
       command(root, 'build');
-      execFileSync(python, ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"a"); z.writestr("github-vault-sync/data.json","{}"); z.close()', archive]);
+      execFileSync(python, ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"a"); z.writestr(sys.argv[2]+"/data.json","{}"); z.close()', archive, pluginId]);
       rejection(root, 'verify', 'Unexpected release ZIP members');
     });
   });
