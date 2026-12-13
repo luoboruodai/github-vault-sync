@@ -86,6 +86,38 @@ describe('initial upload retry', () => {
     expect(engine.getSnapshot().health).toBe('remote-changes');
   });
 
+  it('uploads only files that differ from the remote and makes no empty repeat commit', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-incremental-'));
+    roots.push(root);
+    const vault = path.join(root, 'vault');
+    const remote = path.join(root, 'remote.git');
+    await fs.mkdir(path.join(vault, 'Notes'), { recursive: true });
+    await exec('git', ['init', '--bare', remote]);
+    await fs.writeFile(path.join(vault, 'Notes', 'change.md'), '# before\n');
+    await fs.writeFile(path.join(vault, 'Notes', 'same.md'), '# same\n');
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      includeObsidian: false,
+      token: '',
+      repo: { owner: 'local', name: 'remote', branch: 'main', remoteUrl: remote, private: true }
+    };
+    const engine = new SyncEngine(vault, settings, async () => undefined, () => undefined, () => undefined);
+    expect((await engine.upload()).ok).toBe(true);
+
+    await fs.writeFile(path.join(vault, 'Notes', 'change.md'), '# after\n');
+    await fs.writeFile(path.join(vault, 'Notes', 'same.md'), '# same\n');
+    expect((await engine.upload()).ok).toBe(true);
+    const changed = (await exec('git', ['show', '--pretty=', '--name-only', 'HEAD'], { cwd: vault })).stdout.trim();
+    expect(changed).toBe('Notes/change.md');
+    expect((await exec('git', ['status', '--porcelain=v1', '-uall'], { cwd: vault })).stdout).toBe('');
+    const uploadedHead = (await exec('git', ['rev-parse', 'HEAD'], { cwd: vault })).stdout.trim();
+
+    expect((await engine.upload()).ok).toBe(true);
+    expect((await exec('git', ['rev-parse', 'HEAD'], { cwd: vault })).stdout.trim()).toBe(uploadedHead);
+    expect((await exec('git', ['--git-dir', remote, 'rev-parse', 'refs/heads/main'])).stdout.trim()).toBe(uploadedHead);
+  });
+
+
   it('refuses a remote commit containing excluded plugin credentials', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-remote-secret-'));
     roots.push(root);

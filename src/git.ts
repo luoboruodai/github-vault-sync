@@ -7,7 +7,8 @@ import {
   DependencyStatus,
   GitChangeEntry,
   GithubVaultSyncSettings,
-  RepoBinding
+  RepoBinding,
+  VaultScan
 } from './types';
 import {
   ensureDirectory, isLikelySensitivePath, isSafeRelativePath, matchesAnyPattern,
@@ -52,6 +53,25 @@ export interface GitTransferProgress {
   bytes?: string;
   rate?: string;
 }
+
+export interface UploadBatchOptions {
+  maxFiles?: number;
+  maxBytes?: number;
+}
+
+export interface UploadBatch {
+  paths: string[];
+  bytes: number;
+}
+
+export interface UploadBatchPlan {
+  batches: UploadBatch[];
+  totalFiles: number;
+  totalBytes: number;
+}
+
+export const DEFAULT_UPLOAD_BATCH_MAX_FILES = 500;
+export const DEFAULT_UPLOAD_BATCH_MAX_BYTES = 256 * 1024 * 1024;
 
 /** Parse progress reported by Git/LFS, without claiming bytes we cannot measure. */
 export function parseGitTransferProgress(text: string): GitTransferProgress | null {
@@ -521,6 +541,105 @@ export class GitService {
     if (!(await this.hasStagedChanges())) return false;
     await this.commit(message);
     return true;
+  }
+
+  async prepareUploadBatches(remoteRef: string | null, options: UploadBatchOptions = {}): Promise<UploadBatchPlan> {
+    const scan = await scanVault(this.vaultPath, this.settings);
+    if (scan.errors.length || scan.caseCollisions.length || scan.windowsPathIssues.length) {
+      throw new Error(`Vault preflight failed before staging: ${[
+        ...scan.errors, ...scan.caseCollisions.map((paths) => paths.join(' / ')), ...scan.windowsPathIssues
+      ].slice(0, 20).join('; ')}`);
+    }
+    const included = new Map(scan.included.map((file) => [file.path, file]));
+    const excluded = new Set(scan.excluded.map((file) => file.path));
+    const rules = [
+      ...DEFAULT_EXCLUDE_PATTERNS,
+      ...(this.settings.includeObsidian ? [] : ['.obsidian/**']),
+      ...this.settings.excludePatterns
+    ];
+    const tracked = new Set((await this.run(['ls-files', '--cached', '-z'])).stdout.toString('utf8').split('\0').filter(Boolean));
+    const hasHead = await this.hasHead();
+    const headPaths = hasHead ? await this.treePaths('HEAD') : new Set<string>();
+    const remotePaths = remoteRef ? await this.treePaths(remoteRef) : new Set<string>();
+    const candidates = new Set<string>();
+    if (!remoteRef) {
+      for (const relPath of included.keys()) candidates.add(relPath);
+    }
+    for (const relPath of tracked) {
+      if (!isSafeRelativePath(relPath) || excluded.has(relPath)
+          || matchesAnyPattern(relPath, rules) || isLikelySensitivePath(relPath)) {
+        throw new Error(`Tracked file is excluded or sensitive; refusing to commit: ${relPath}. Review the repository history and untrack this path before syncing.`);
+      }
+      if (!included.has(relPath)) {
+        try {
+          await fs.lstat(path.join(this.vaultPath, relPath));
+          throw new Error(`Tracked path is not a regular vault file: ${relPath}`);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        }
+        candidates.add(relPath);
+      }
+    }
+    for (const entry of await this.status()) {
+      candidates.add(entry.path);
+      if (entry.oldPath) candidates.add(entry.oldPath);
+    }
+
+    const changes: Array<{ path: string; bytes: number }> = [];
+    for (const relPath of [...candidates].sort()) {
+      const file = included.get(relPath);
+      if (file) {
+        if (remoteRef && remotePaths.has(relPath)) {
+          const [remoteOid, localOid] = await Promise.all([
+            this.blobOid(remoteRef, relPath),
+            this.workingTreeBlobOid(relPath)
+          ]);
+          if (remoteOid && remoteOid === localOid) continue;
+        }
+        changes.push({ path: relPath, bytes: file.size });
+      } else if ((tracked.has(relPath) || headPaths.has(relPath)) && (!remoteRef || remotePaths.has(relPath))) {
+        changes.push({ path: relPath, bytes: 0 });
+      }
+    }
+
+    const maxFiles = Math.max(1, Math.floor(options.maxFiles ?? DEFAULT_UPLOAD_BATCH_MAX_FILES));
+    const maxBytes = Math.max(1, Math.floor(options.maxBytes ?? DEFAULT_UPLOAD_BATCH_MAX_BYTES));
+    const batches: UploadBatch[] = [];
+    let current: UploadBatch = { paths: [], bytes: 0 };
+    for (const change of changes) {
+      if (current.paths.length >= maxFiles || (current.paths.length > 0 && current.bytes + change.bytes > maxBytes)) {
+        batches.push(current);
+        current = { paths: [], bytes: 0 };
+      }
+      current.paths.push(change.path);
+      current.bytes += change.bytes;
+    }
+    if (current.paths.length) batches.push(current);
+    return { batches, totalFiles: changes.length, totalBytes: changes.reduce((sum, change) => sum + change.bytes, 0) };
+  }
+
+  private async workingTreeBlobOid(relPath: string): Promise<string | null> {
+    const output = await this.tryText(['hash-object', `--path=${relPath}`, '--', path.join(this.vaultPath, relPath)]);
+    return output?.trim() || null;
+  }
+
+  async commitUploadBatch(plan: UploadBatchPlan, batchIndex: number, message: string): Promise<boolean> {
+    const batch = plan.batches[batchIndex];
+    if (!batch) throw new Error(`Upload batch ${batchIndex + 1} does not exist`);
+    for (let index = 0; index < batch.paths.length; index += 100) {
+      const selected = batch.paths.slice(index, index + 100);
+      await this.run(['add', '--all', '--', ...selected.map((entry) => `:(literal)${entry}`)]);
+    }
+    const pathspecs = batch.paths.map((entry) => `:(literal)${entry}`);
+    const changed = await this.run(['diff', '--cached', '--quiet', '--', ...pathspecs], { allowFailure: true });
+    if (changed.code === 0) return false;
+    if (changed.code !== 1) throw new Error(`Could not inspect staged changes for upload batch ${batchIndex + 1}`);
+    await this.run(['commit', '--only', '-m', message, '--', ...pathspecs]);
+    return true;
+  }
+
+  async clearStagedChanges(): Promise<void> {
+    if (await this.hasHead()) await this.run(['reset', '--mixed']);
   }
 
   async push(branch: string, onProgress?: (progress: GitTransferProgress) => void): Promise<void> {

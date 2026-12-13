@@ -98,6 +98,49 @@ describe('safe Git staging', () => {
   });
 });
 
+describe('remote-baseline batched upload', () => {
+  it('skips identical remote files, splits commits and clears only the index', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-batches-'));
+    temporaryDirectories.push(root);
+    const vault = path.join(root, 'vault');
+    const remote = path.join(root, 'remote.git');
+    await fs.mkdir(vault, { recursive: true });
+    await execFileAsync('git', ['init', '--bare', remote]);
+    const service = new GitService(vault, { ...DEFAULT_SETTINGS, token: '', gitUserName: 'Test', gitUserEmail: 'test@example.invalid' });
+    await service.init('main');
+    await service.setRemote({ owner: 'local', name: 'remote', branch: 'main', remoteUrl: remote, private: true });
+    await fs.writeFile(path.join(vault, 'same.md'), '# unchanged\n');
+    await fs.writeFile(path.join(vault, 'change.md'), '# before\n');
+    await fs.writeFile(path.join(vault, 'delete.md'), '# remove\n');
+    expect(await service.commitWorkingTree('initial')).toBe(true);
+    await service.push('main');
+
+    await fs.writeFile(path.join(vault, 'same.md'), '# unchanged\n');
+    await fs.writeFile(path.join(vault, 'change.md'), '# after\n');
+    await fs.writeFile(path.join(vault, 'batch-a.md'), 'a');
+    await fs.writeFile(path.join(vault, 'batch-b.md'), 'bb');
+    await fs.unlink(path.join(vault, 'delete.md'));
+    const plan = await service.prepareUploadBatches('origin/main', { maxFiles: 2, maxBytes: 2 });
+    expect(plan.totalFiles).toBe(4);
+    expect(plan.batches.map((batch) => batch.paths)).toEqual([
+      ['batch-a.md'], ['batch-b.md'], ['change.md'], ['delete.md']
+    ]);
+    expect(plan.batches.flatMap((batch) => batch.paths)).not.toContain('same.md');
+    const byCount = await service.prepareUploadBatches('origin/main', { maxFiles: 2, maxBytes: 1024 });
+    expect(byCount.batches).toHaveLength(2);
+
+    for (let index = 0; index < plan.batches.length; index += 1) {
+      expect(await service.commitUploadBatch(plan, index, `batch ${index + 1}`)).toBe(true);
+      await service.push('main');
+    }
+    expect((await execFileAsync('git', ['--git-dir', remote, 'show', 'refs/heads/main:change.md'])).stdout).toBe('# after\n');
+    expect((await execFileAsync('git', ['--git-dir', remote, 'ls-tree', '-r', '--name-only', 'refs/heads/main'])).stdout).not.toContain('delete.md');
+    await service.clearStagedChanges();
+    expect(await service.hasStagedChanges()).toBe(false);
+    expect(await fs.readFile(path.join(vault, 'change.md'), 'utf8')).toBe('# after\n');
+    expect(await fs.readFile(path.join(vault, 'same.md'), 'utf8')).toBe('# unchanged\n');
+  });
+});
 describe('Git LFS initialization', () => {
   it('installs the pre-push hook in a new repository', async () => {
     const vault = await fs.mkdtemp(path.join(os.tmpdir(), 'github-vault-sync-lfs-'));
