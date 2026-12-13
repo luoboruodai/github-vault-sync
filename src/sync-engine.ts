@@ -680,13 +680,44 @@ export class SyncEngine {
       await this.ensureDependencies(scan.lfsFiles.length > 0 || scan.included.some((file) => file.size > 100 * 1024 * 1024));
       await this.ensureRepo(this.settings.repo);
       await writeSyncPolicy(this.vaultPath, this.settings);
-      this.update({ phase: 'staging', progress: 0, progressDetail: '正在检查并暂存本地文件…' });
-      const committed = await this.git.commitWorkingTree(`Sync local changes ${new Date().toISOString()}`, (done, total) => {
-        this.update({ phase: 'staging', progress: Math.round(done / total * 100),
-          progressDetail: `本地文件已暂存 ${done}/${total}` });
-      });
-      if (!committed) return await this.reconcileAndPush('No local changes to upload', priority, approvedRemoteSha);
-      return await this.reconcileAndPush('Local changes uploaded', priority, approvedRemoteSha);
+      let remoteSha: string | null = null;
+      let canPushBatches = true;
+      if (await this.git.remoteBranchExists(this.settings.branch)) {
+        await this.git.fetch(this.settings.branch);
+        remoteSha = await this.git.refSha(`origin/${this.settings.branch}`);
+        if (!remoteSha) throw new Error(`Remote branch ${this.settings.branch} could not be read`);
+        if (approvedRemoteSha && remoteSha !== approvedRemoteSha) {
+          throw new Error('The repository changed after the preview. Review its latest files before syncing.');
+        }
+        await this.validatedRemotePaths(`origin/${this.settings.branch}`);
+        canPushBatches = await this.git.hasHead()
+          && (await this.git.branchAheadBehind('HEAD', `origin/${this.settings.branch}`)).behind === 0;
+      }
+      const plan = await this.git.prepareUploadBatches(remoteSha ? `origin/${this.settings.branch}` : null);
+      this.update({ phase: 'staging', progress: plan.totalFiles ? 0 : 100,
+        progressDetail: plan.totalFiles
+          ? `以远端为基线，${plan.totalFiles} 个差异文件分 ${plan.batches.length} 批上传`
+          : '没有需要上传的差异文件' });
+      let lastPushedRemoteSha = remoteSha;
+      let completed = 0;
+      for (let index = 0; index < plan.batches.length; index += 1) {
+        const batch = plan.batches[index];
+        const committed = await this.git.commitUploadBatch(plan, index,
+          `Sync local changes ${new Date().toISOString()} (batch ${index + 1}/${plan.batches.length})`);
+        completed += batch.paths.length;
+        this.update({ phase: 'staging', progress: Math.round(completed / plan.totalFiles * 100),
+          progressDetail: `差异文件已处理 ${completed}/${plan.totalFiles} · 第 ${index + 1}/${plan.batches.length} 批` });
+        if (committed && canPushBatches) {
+          this.update({ phase: 'uploading', progress: undefined,
+            progressDetail: `正在上传第 ${index + 1}/${plan.batches.length} 批（${batch.paths.length} 个文件，${formatBytes(batch.bytes)}）` });
+          await this.pushWithProgress(this.settings.branch);
+          lastPushedRemoteSha = await this.git.headSha() ?? lastPushedRemoteSha;
+        }
+      }
+      const result = await this.reconcileAndPush(plan.totalFiles ? 'Local changes uploaded' : 'No local changes to upload',
+        priority, lastPushedRemoteSha ?? approvedRemoteSha);
+      if (result.ok) await this.git.clearStagedChanges();
+      return result;
     } catch (error) {
       return this.fail(error);
     }
